@@ -1,0 +1,14 @@
+{{ form_start(form, {attr: {id: prefix ~ '-form'}}) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.confirm) }}
+    {{ form_row(form.purge) }}
+    <button id="{{ prefix }}-submit" class="btn btn-danger" type="submit">{{ submit_label }}</button>
+{{ form_end(form) }}
+
+<form id="{{ prefix }}-cancel-form" class="mt-2" method="get" action="{{ path('playlist_admin_view', {slug: table_parameters.slug}) }}">
+    {% if table_parameters.sort is defined %}
+        <input type="hidden" name="sort" value="{{ table_parameters.sort }}">
+        <input type="hidden" name="direction" value="{{ table_parameters.direction }}">
+    {% endif %}
+    <button id="{{ prefix }}-cancel" class="btn btn-outline-secondary" type="submit">Cancel</button>
+</form>

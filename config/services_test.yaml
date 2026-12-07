@@ -1,0 +1,12 @@
+services:
+    App\Services\Playlist\Service\Interfaces\PlaylistServiceInterface:
+        alias: App\Services\Playlist\Service\PlaylistService
+        public: true
+
+    App\Services\User\Service\Interfaces\UserServiceInterface:
+        alias: App\Services\User\Service\UserService
+        public: true
+
+    App\Security\RecaptchaVerifierInterface:
+        alias: App\Security\RecaptchaVerifier
+        public: true

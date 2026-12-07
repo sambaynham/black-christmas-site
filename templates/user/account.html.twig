@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Account | Black Christmas{% endblock %}
+
+{% block body %}
+<main id="user-account" class="container col-lg-6 col-xl-4 py-4 py-md-5">
+    <h1 class="h2 mb-3">Account</h1>
+    <p id="user-account-email" class="text-body-secondary text-break">{{ app.user.userIdentifier }}</p>
+    {% if is_granted('playlist.add_track') %}
+        <p><a id="user-manage-playlists" class="btn btn-primary" href="{{ path('playlist_manage') }}">Manage playlists</a></p>
+    {% endif %}
+    <form id="user-logout-form" method="post" action="{{ path('user_logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+        <button id="user-logout-submit" class="btn btn-outline-light" type="submit">Sign out</button>
+    </form>
+</main>
+{% endblock %}

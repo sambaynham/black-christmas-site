@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign in | Black Christmas{% endblock %}
+
+{% block body %}
+<main id="user-login" class="container col-lg-6 col-xl-4 py-4 py-md-5">
+    <h1 class="h2 mb-3">Sign in</h1>
+    {% if has_error %}
+        <p id="user-login-error" class="alert alert-danger" role="alert">Sign-in failed. Check your details or try again later.</p>
+    {% endif %}
+    <form id="user-login-form" method="post" action="{{ path('user_login') }}">
+        <div class="mb-3">
+            <label class="form-label" for="user-login-email">Email</label>
+            <input id="user-login-email" class="form-control" name="_username" type="email" value="{{ email }}" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="user-login-password">Password</label>
+            <input id="user-login-password" class="form-control" name="_password" type="password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button id="user-login-submit" class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+</main>
+{% endblock %}

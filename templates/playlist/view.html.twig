@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ playlist.name ?? 'Black Christmas' }}{% endblock %}
+
+{% block javascripts %}
+    {% if playlist %}
+        <script type="module" src="{{ app.request.basePath }}/build/playlist-share.js"></script>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+{% set homepage = app.current_route == 'homepage' %}
+<div class="min-vh-100 d-flex flex-column">
+    <main id="public-playlist" class="public-playlist container flex-grow-1 py-4 py-md-5">
+        <header id="public-playlist-header" class="mb-4 mb-md-5{{ homepage ? ' text-center' : '' }}">
+            {% if homepage %}
+                <img id="public-homepage-logo" class="public-homepage-logo d-block mx-auto mb-4"
+                     src="{{ app.request.basePath }}/images/black-christmas-logo.png"
+                     width="750" height="750" alt="Black Christmas">
+            {% endif %}
+            <h1 id="public-playlist-title" class="public-playlist-title display-4 mb-3">{{ playlist.name ?? 'Black Christmas' }}</h1>
+            {% if playlist is not null and playlist.blurb is not null %}
+                <p id="public-playlist-blurb" class="public-playlist-blurb fs-5 text-body-secondary mb-0{{ homepage ? ' mx-auto text-start' : '' }}">{{ playlist.blurb }}</p>
+            {% endif %}
+            {% if homepage or playlist %}
+                <nav id="public-playlist-links" class="d-flex flex-wrap gap-3 mt-4{{ homepage ? ' justify-content-center' : '' }}" aria-label="Playlists">
+                    {% if homepage %}
+                        <a id="public-previous-lists" class="link-body-emphasis link-offset-2" href="{{ path('playlist_archive') }}">Previous Lists</a>
+                    {% endif %}
+                    {% if playlist %}
+                        <a id="playlist-share" class="link-body-emphasis link-offset-2"
+                           href="{{ url('playlist_view', {slug: playlist.slug}) }}">Share</a>
+                        <span id="playlist-share-status" class="small text-body-secondary" role="status"></span>
+                        <a id="public-suggest-track" class="link-body-emphasis link-offset-2"
+                           href="{{ path('playlist_suggest_track', {slug: playlist.slug}) }}">Suggest a track</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </header>
+        {% if app.request.hasPreviousSession %}
+            {% for message in app.flashes('track_suggested') %}
+                <p id="public-track-suggested-{{ loop.index }}" class="alert alert-success" role="status">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if entries %}
+            <ol id="public-playlist-tracks" class="playlist-accordion accordion list-unstyled mb-0" aria-label="Tracks">
+                {% for entry in entries %}
+                    {% set track = entry.track %}
+                    {% set spotify = track.spotifyTrackUri matches '/^spotify:track:[a-zA-Z0-9]{22}$/' %}
+                    <li id="public-track-{{ entry.id }}" class="accordion-item">
+                        <details id="public-track-details-{{ entry.id }}" name="public-playlist-tracks">
+                            <summary id="public-track-toggle-{{ entry.id }}" class="accordion-button collapsed py-3">
+                                <span class="playlist-track-number text-body-secondary" aria-hidden="true">{{ loop.index }}</span>
+                                <span class="playlist-track-label d-flex flex-column gap-1">
+                                    <span class="fw-semibold">{{ track.name }}</span>
+                                    <span class="small text-body-secondary">{{ track.artist.name }}</span>
+                                    {% if track.explicit %}
+                                        <em class="small text-body-secondary">Explicit</em>
+                                    {% endif %}
+                                </span>
+                            </summary>
+                            <div id="public-track-content-{{ entry.id }}" class="accordion-body">
+                                {% if track.album or track.trackNumber is not null or track.durationMs is not null %}
+                                    <dl class="row row-cols-1 row-cols-sm-2 mb-0">
+                                        {% if track.album %}
+                                            <dt>Album</dt><dd>{{ track.album.name }}</dd>
+                                        {% endif %}
+                                        {% if track.trackNumber is not null %}
+                                            <dt>Album track</dt><dd>{{ track.trackNumber }}</dd>
+                                        {% endif %}
+                                        {% if track.durationMs is not null %}
+                                            <dt>Duration</dt><dd>{{ (track.durationMs // 60000) }}:{{ '%02d'|format((track.durationMs // 1000) % 60) }}</dd>
+                                        {% endif %}
+                                    </dl>
+                                {% elseif not spotify %}
+                                    <p class="text-body-secondary mb-0">No additional track details.</p>
+                                {% endif %}
+                                {% if spotify %}
+                                    {% set spotifyId = track.spotifyTrackUri|slice(14) %}
+                                    <iframe id="public-track-player-{{ entry.id }}"
+                                            class="d-block w-100 border-0 rounded mb-2"
+                                            src="https://open.spotify.com/embed/track/{{ spotifyId }}"
+                                            title="Spotify player for {{ track.name }} by {{ track.artist.name }}"
+                                            height="152" loading="lazy"
+                                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+                                    <a id="public-track-spotify-{{ entry.id }}" class="link-light link-offset-2"
+                                       href="https://open.spotify.com/track/{{ spotifyId }}">Listen on Spotify</a>
+                                {% endif %}
+                            </div>
+                        </details>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% elseif playlist is null %}
+            <p id="public-homepage-empty" class="text-body-secondary">There are no playlists yet.</p>
+        {% else %}
+            <p id="public-playlist-empty" class="text-body-secondary">This playlist has no tracks yet.</p>
+        {% endif %}
+        {% if playlist %}
+            <div class="mt-4">
+                <a id="playlist-download-csv" class="link-body-emphasis link-offset-2"
+                   href="{{ path('playlist_csv_download', {slug: playlist.slug}) }}">Download CSV</a>
+            </div>
+            <dialog id="playlist-share-dialog" class="playlist-share-dialog border rounded p-4 bg-body text-body"
+                    aria-labelledby="playlist-share-heading">
+                <h2 id="playlist-share-heading" class="h5 mb-3">Share this playlist</h2>
+                <label class="form-label" for="playlist-share-url">Playlist URL</label>
+                <input id="playlist-share-url" class="form-control mb-3" type="url" readonly
+                       value="{{ url('playlist_view', {slug: playlist.slug}) }}">
+                <form method="dialog">
+                    <button id="playlist-share-close" class="btn btn-outline-light" type="submit">Close</button>
+                </form>
+            </dialog>
+        {% endif %}
+    </main>
+    {% set admin = app.user and is_granted('playlist.admin') %}
+    {% if not app.user or admin %}
+        <footer id="public-playlist-footer" class="public-playlist container pb-4">
+            <nav class="border-top border-secondary-subtle pt-3 text-end small" aria-label="Account">
+                {% if admin %}
+                    <a id="public-footer-admin" class="link-body-emphasis link-offset-2" href="{{ path('playlist_manage') }}">Admin</a>
+                {% else %}
+                    <a id="public-footer-login" class="link-body-emphasis link-offset-2" href="{{ path('user_login') }}">Login</a>
+                {% endif %}
+            </nav>
+        </footer>
+    {% endif %}
+</div>
+{% endblock %}

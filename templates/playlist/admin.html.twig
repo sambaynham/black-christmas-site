@@ -1,0 +1,93 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}{{ playlist.name }} | Playlist admin{% endblock %}
+
+{% block management_body %}
+<main id="playlist-admin" class="container-fluid px-3 px-lg-5 py-4">
+    <h1 class="h2 mb-3">{{ playlist.name }} ({{ playlist.year }})</h1>
+    <nav id="playlist-admin-navigation" class="d-flex flex-wrap gap-2 mb-4" aria-label="Playlist management">
+        <a id="playlist-admin-back" class="btn btn-outline-secondary" href="{{ path('playlist_manage') }}">Manage playlists</a>
+        <a id="playlist-admin-public-view" class="btn btn-outline-primary" href="{{ path('playlist_view', {slug: playlist.slug}) }}">View Playlist</a>
+        <a id="playlist-admin-edit" class="btn btn-outline-primary" href="{{ path('playlist_admin_edit', {slug: playlist.slug}) }}">Edit playlist</a>
+        <a id="playlist-admin-delete" class="btn btn-outline-danger" href="{{ path('playlist_admin_delete', {
+            slug: playlist.slug,
+            sort: sort.value,
+            direction: descending ? 'desc' : 'asc'
+        }) }}">Delete playlist</a>
+        <a id="playlist-admin-add-track" class="btn btn-primary" href="{{ path('playlist_add_track', {id: playlist.id}) }}">Add a track</a>
+    </nav>
+    {% for message in app.flashes('playlist_admin_status') %}
+        <p id="playlist-admin-status-{{ loop.index }}" class="alert alert-success" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if playlist.blurb is not null %}
+        <div id="playlist-admin-blurb" class="public-playlist-blurb mb-4 text-body-secondary">{{ playlist.blurb }}</div>
+    {% endif %}
+
+    {% if suggestions %}
+        <section id="playlist-admin-suggestions" class="mb-4" aria-labelledby="playlist-admin-suggestions-heading">
+            <h2 id="playlist-admin-suggestions-heading" class="h5">Track suggestions</h2>
+            <ul class="list-group">
+                {% for suggestion in suggestions %}
+                    <li id="playlist-suggestion-{{ suggestion.id }}" class="list-group-item text-break">
+                        <strong>{{ suggestion.trackName }}</strong>
+                        <span class="text-body-secondary">{{ suggestion.artistName }}</span>
+                        {% if suggestion.spotifyTrackUri %}
+                            <a id="playlist-suggestion-spotify-{{ suggestion.id }}"
+                               href="https://open.spotify.com/track/{{ suggestion.spotifyTrackUri|slice(14) }}">Spotify</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table id="playlist-admin-tracks" class="table table-hover align-middle caption-top mb-0">
+            <caption>Playlist tracks ({{ entries|length }})</caption>
+            <thead class="table-light">
+                <tr>
+                    {% for heading in headings %}
+                        {% set current = heading == sort %}
+                        <th scope="col"{% if current %} aria-sort="{{ descending ? 'descending' : 'ascending' }}"{% endif %}>
+                            <a id="playlist-sort-{{ heading.value }}" class="link-body-emphasis link-offset-2 text-nowrap" href="{{ path('playlist_admin_view', {
+                                slug: playlist.slug,
+                                sort: heading.value,
+                                direction: current and not descending ? 'desc' : 'asc'
+                            }) }}">{{ heading.label }}{% if current %} <span aria-hidden="true">{{ descending ? '↓' : '↑' }}</span>{% endif %}</a>
+                        </th>
+                    {% endfor %}
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="playlist-admin-track-rows">
+                {% for entry in entries %}
+                    {% set track = entry.track %}
+                    <tr id="playlist-entry-{{ entry.id }}">
+                        <td>{{ entry.position }}</td>
+                        <th scope="row">{{ track.name }}</th>
+                        <td>{{ track.artist.name }}</td>
+                        <td>{{ track.album ? track.album.name : '—' }}</td>
+                        <td>{{ track.trackNumber ?? '—' }}</td>
+                        <td class="text-nowrap">{% if track.durationMs is not null %}{{ (track.durationMs // 60000) }}:{{ '%02d'|format((track.durationMs // 1000) % 60) }}{% else %}—{% endif %}</td>
+                        <td>{{ track.explicit ? 'Yes' : 'No' }}</td>
+                        <td class="text-nowrap">{% if track.addedAt %}<time datetime="{{ track.addedAt|date('c') }}">{{ track.addedAt|date('j M Y') }}</time>{% else %}—{% endif %}</td>
+                        <td>
+                            <div class="playlist-admin-actions d-flex gap-2">
+                                <a id="playlist-edit-{{ entry.id }}" class="btn btn-sm btn-outline-primary" href="{{ path('playlist_admin_edit_track', {slug: playlist.slug, entryId: entry.id}) }}" aria-label="Edit {{ track.name }}">Edit</a>
+                                <form id="playlist-delete-form-{{ entry.id }}" method="get" action="{{ path('playlist_admin_delete_entry', {slug: playlist.slug, entryId: entry.id}) }}">
+                                    <input type="hidden" name="sort" value="{{ sort.value }}">
+                                    <input type="hidden" name="direction" value="{{ descending ? 'desc' : 'asc' }}">
+                                    <button id="playlist-delete-{{ entry.id }}" class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{ track.name }} from this playlist">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9">This playlist has no tracks yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

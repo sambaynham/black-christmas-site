@@ -1,0 +1,17 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Edit playlist | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="edit-playlist" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Edit playlist</h1>
+    <p class="mb-4"><a class="link-secondary link-offset-2" id="edit-playlist-back" href="{{ path('playlist_admin_view', {slug: playlist.slug}) }}">Back to {{ playlist.name }}</a></p>
+    {{ form_start(form, {attr: {id: 'edit-playlist-form'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.year) }}
+        {{ form_row(form.blurb) }}
+        <button id="edit-playlist-submit" class="btn btn-primary" type="submit">Save playlist</button>
+    {{ form_end(form) }}
+</main>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Remove track | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="remove-playlist-track" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Remove track?</h1>
+    <p class="mb-4">Do you want to remove <strong>{{ entry.track.name }}</strong> from <strong>{{ entry.playlist.name }}</strong>?</p>
+
+    {% include 'playlist/_confirm-removal.html.twig' with {
+        prefix: 'remove-playlist-track',
+        submit_label: 'Confirm removal'
+    } %}
+</main>
+{% endblock %}

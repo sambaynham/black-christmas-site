@@ -1,0 +1,15 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Edit track | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="playlist-edit-track" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Edit {{ track.name }}</h1>
+    <p class="text-body-secondary">Changes apply wherever this track is used.</p>
+    <p class="mb-4"><a class="link-secondary link-offset-2" id="playlist-edit-back" href="{{ path('playlist_admin_view', {slug: playlist.slug}) }}">Back to {{ playlist.name }}</a></p>
+    {{ form_start(form, {attr: {id: 'playlist-edit-track-form'}}) }}
+        {{ form_widget(form) }}
+        <button id="playlist-edit-track-save" class="btn btn-primary" type="submit">Save track</button>
+    {{ form_end(form) }}
+</main>
+{% endblock %}

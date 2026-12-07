@@ -1,0 +1,3 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    csrf_protection: true

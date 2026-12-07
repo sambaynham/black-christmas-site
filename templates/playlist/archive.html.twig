@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Previous Lists | Black Christmas{% endblock %}
+
+{% block body %}
+<main id="previous-playlists" class="public-playlist container py-4 py-md-5">
+    <h1 class="public-playlist-title display-4 mb-3">Previous Lists</h1>
+    <p class="mb-4"><a id="previous-playlists-home" class="link-body-emphasis link-offset-2" href="{{ path('homepage') }}">Latest playlist</a></p>
+    {% if playlists %}
+        <ul id="previous-playlists-list" class="list-group">
+            {% for playlist in playlists %}
+                <li id="previous-playlist-{{ playlist.id }}" class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                    <a id="previous-playlist-link-{{ playlist.id }}" class="link-body-emphasis link-offset-2 text-break"
+                       href="{{ path('playlist_view', {slug: playlist.slug}) }}">{{ playlist.name }}</a>
+                    <span class="text-body-secondary">{{ playlist.year }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p id="previous-playlists-empty" class="text-body-secondary">There are no previous playlists yet.</p>
+    {% endif %}
+</main>
+{% endblock %}

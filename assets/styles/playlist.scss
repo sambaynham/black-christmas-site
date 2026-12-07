@@ -1,0 +1,81 @@
+@use "theme" as *;
+@import "bootstrap/scss/bootstrap";
+
+.public-playlist {
+  max-width: 54rem;
+}
+
+.public-homepage-logo {
+  width: min(100%, 22rem);
+  height: auto;
+}
+
+.public-playlist-title {
+  font-family: Georgia, "Times New Roman", serif;
+  overflow-wrap: anywhere;
+}
+
+.public-playlist-blurb {
+  max-width: 66ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.playlist-accordion {
+  .accordion-button {
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      align-self: center;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 2px solid var(--bs-emphasis-color);
+      outline-offset: -3px;
+    }
+  }
+
+  [open] > .accordion-button {
+    color: var(--bs-accordion-active-color);
+    background-color: var(--bs-accordion-active-bg);
+    box-shadow: inset 0 calc(-1 * var(--bs-accordion-border-width)) 0 var(--bs-accordion-border-color);
+
+    &::after {
+      background-image: var(--bs-accordion-btn-active-icon);
+      transform: var(--bs-accordion-btn-icon-transform);
+    }
+  }
+}
+
+.playlist-track-number {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-track-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.playlist-admin-actions {
+  min-width: max-content;
+
+  a, button {
+    white-space: nowrap;
+  }
+}
+
+.playlist-share-dialog {
+  width: min(32rem, calc(100% - 2rem));
+
+  &::backdrop {
+    background: rgba(0, 0, 0, .7);
+  }
+}

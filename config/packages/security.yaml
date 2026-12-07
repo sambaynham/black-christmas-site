@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../schema.json
+security:
+    password_hashers:
+        App\Services\User\Domain\User: sodium
+
+    providers:
+        site_users:
+            entity:
+                class: App\Services\User\Domain\User
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: site_users
+            form_login:
+                login_path: user_login
+                check_path: user_login
+                enable_csrf: true
+                default_target_path: user_account
+            login_throttling:
+                max_attempts: 5
+            logout:
+                path: user_logout
+                target: user_login
+                enable_csrf: true
+
+    access_control:
+        - { route: user_account, roles: IS_AUTHENTICATED_FULLY }

@@ -1,0 +1,17 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Create playlist | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="create-playlist" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Create playlist</h1>
+    <p class="mb-4"><a class="link-secondary link-offset-2" id="create-playlist-back" href="{{ path('playlist_manage') }}">Back to playlists</a></p>
+    {{ form_start(form, {attr: {id: 'create-playlist-form'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.year) }}
+        {{ form_row(form.blurb) }}
+        <button id="create-playlist-submit" class="btn btn-primary" type="submit">Create playlist</button>
+    {{ form_end(form) }}
+</main>
+{% endblock %}

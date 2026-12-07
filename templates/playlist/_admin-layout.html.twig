@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block color_theme %}light{% endblock %}
+
+{% block body %}
+    {% if form is defined %}
+        {% form_theme form 'bootstrap_5_layout.html.twig' %}
+    {% endif %}
+    {% block management_body %}{% endblock %}
+{% endblock %}

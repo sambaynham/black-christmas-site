@@ -1,0 +1,54 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Add a track | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="playlist-add-track" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Add a track to {{ playlist.name }} ({{ playlist.year }})</h1>
+    <p class="mb-4"><a class="link-secondary link-offset-2" id="playlist-add-track-back" href="{{ path('playlist_manage') }}">Back to playlists</a></p>
+    {% for message in app.flashes('success') %}
+        <p id="playlist-add-track-success-{{ loop.index }}" class="alert alert-success" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {{ form_start(form, {attr: {id: 'playlist-add-track-form'}}) }}
+        {{ form_errors(form) }}
+        <fieldset class="border rounded px-3 pt-2 mb-4" id="playlist-track-details">
+            <legend class="float-none w-auto px-2 mb-0 fs-5">Track details</legend>
+            {{ form_row(form.name) }}
+            {{ form_row(form.spotifyTrackUri) }}
+            {{ form_row(form.trackNumber) }}
+            {{ form_row(form.durationMs) }}
+            {{ form_row(form.explicit) }}
+        </fieldset>
+
+        <fieldset class="border rounded px-3 pt-2 mb-4" id="playlist-artist-details">
+            <legend class="float-none w-auto px-2 mb-0 fs-5">Artist</legend>
+            <p class="text-body-secondary">Choose a suggestion or enter a new artist below.</p>
+            {{ form_row(form.existingArtist) }}
+            <datalist id="artist-suggestions">
+                {% for option in artist_suggestions %}
+                    <option value="{{ option }}"></option>
+                {% endfor %}
+            </datalist>
+            {{ form_row(form.artistName) }}
+            {{ form_row(form.artistUri) }}
+        </fieldset>
+
+        <fieldset class="border rounded px-3 pt-2 mb-4" id="playlist-album-details">
+            <legend class="float-none w-auto px-2 mb-0 fs-5">Album (optional)</legend>
+            <p class="text-body-secondary">Choose a suggestion or enter a new album below.</p>
+            {{ form_row(form.existingAlbum) }}
+            <datalist id="album-suggestions">
+                {% for option in album_suggestions %}
+                    <option value="{{ option }}"></option>
+                {% endfor %}
+            </datalist>
+            {{ form_row(form.albumName) }}
+            {{ form_row(form.albumUri) }}
+            {{ form_row(form.albumReleaseDate) }}
+            {{ form_row(form.albumImageUrl) }}
+        </fieldset>
+        <button id="playlist-add-track-submit" class="btn btn-primary" type="submit">Add track</button>
+    {{ form_end(form) }}
+</main>
+{% endblock %}
