@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Services\Playlist\Domain\Dto\PlaylistDto;
+use App\Services\Playlist\Domain\Playlist;
 use App\Services\Playlist\Service\Interfaces\PlaylistServiceInterface;
 use App\Services\User\Domain\UserRoleEnum;
 use App\Services\User\Service\Interfaces\UserServiceInterface;
@@ -25,6 +27,10 @@ it('denies contributors access to admin views and mutations', function (): void 
     try {
         $browser->loginUser($user);
         $browser->request('GET', '/manage/playlists/test/manage');
+        self::assertResponseStatusCodeSame(403);
+        $browser->request('GET', '/manage/playlists/test/manage/clone');
+        self::assertResponseStatusCodeSame(403);
+        $browser->request('POST', '/manage/playlists/test/manage/clone');
         self::assertResponseStatusCodeSame(403);
         $browser->request('POST', '/manage/playlists/test/manage/entries/1/edit');
         self::assertResponseStatusCodeSame(403);
@@ -218,6 +224,87 @@ it('edits the playlist details and clears an optional blurb without changing the
     } finally {
         $connection = self::getContainer()->get(id: EntityManagerInterface::class)->getConnection();
         $connection->delete(table: 'playlist', criteria: ['id' => $playlist->getId()]);
+        $connection->delete(table: 'site_user', criteria: ['email' => $email]);
+    }
+});
+
+it('clones a playlist with a new name and year while keeping its track order and repetitions', function (): void {
+    $browser = self::createClient();
+    $container = self::getContainer();
+    $connection = $container->get(id: EntityManagerInterface::class)->getConnection();
+    expect($connection->fetchOne(query: 'SELECT current_database()'))->toBe('black_christmas_test');
+
+    $suffix = bin2hex(random_bytes(8));
+    $email = 'playlist-clone-' . $suffix . '@example.com';
+    $admin = $container->get(id: UserServiceInterface::class)->createUser(
+        email: $email,
+        password: bin2hex(random_bytes(24)),
+        role: UserRoleEnum::Admin,
+    );
+    $playlists = $container->get(id: PlaylistServiceInterface::class);
+    $source = $playlists->createPlaylistFromDto(data: new PlaylistDto(
+        name: 'Source ' . $suffix,
+        year: 2026,
+        blurb: 'The original blurb.',
+        spotifyPlaylistUrl: 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL',
+    ));
+    $name = 'Cloned ' . $suffix;
+    $reserved = $playlists->createPlaylist(name: $name, year: 2025);
+    $slug = Playlist::suggestSlug(name: $name, sequence: 2);
+    $artist = $playlists->createArtist(name: 'Clone artist ' . $suffix);
+    $first = $playlists->createTrack(name: 'Zebra ' . $suffix, artist: $artist);
+    $second = $playlists->createTrack(name: 'Alpine ' . $suffix, artist: $artist);
+    foreach ([$first, $second, $first] as $track) {
+        $playlists->createPlaylistEntry(playlist: $source, track: $track);
+    }
+    $sourcePath = '/manage/playlists/' . $source->getSlug() . '/manage';
+    $targetPath = '/manage/playlists/' . $slug . '/manage';
+
+    try {
+        $browser->loginUser($admin);
+        $page = $browser->request('GET', $sourcePath . '?sort=track');
+        $page = $browser->click($page->filter('#playlist-admin-clone')->link());
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#clone-playlist-cancel')->attr('href'))->toBe($sourcePath)
+            ->and($page->filter('#playlist_details_blurb')->text())->toBe($source->getBlurb())
+            ->and($page->filter('#playlist_details_spotifyPlaylistUrl')->attr('value') ?? '')->toBe('');
+
+        $page = $browser->submit($page->filter('#clone-playlist-submit')->form([
+            'playlist_details[name]' => $name,
+            'playlist_details[year]' => '0',
+        ]));
+        self::assertResponseStatusCodeSame(422);
+        $browser->submit($page->filter('#clone-playlist-submit')->form([
+            'playlist_details[name]' => $name,
+            'playlist_details[year]' => '2027',
+        ]));
+        self::assertResponseRedirects($targetPath, 303);
+        $page = $browser->followRedirect();
+        expect($page->filter('#playlist-admin-status-1')->text())->toBe('Playlist cloned.');
+
+        $playlists = self::getContainer()->get(id: PlaylistServiceInterface::class);
+        $cloned = $playlists->findPlaylistBySlug(slug: $slug);
+        $original = $playlists->findPlaylistBySlug(slug: $source->getSlug());
+        $expectedTracks = [$first->getId(), $second->getId(), $first->getId()];
+        expect($cloned?->getName())->toBe($name)
+            ->and($cloned?->getYear())->toBe(2027)
+            ->and($cloned?->getBlurb())->toBe('The original blurb.')
+            ->and($cloned?->getSpotifyPlaylistUrl())->toBeNull()
+            ->and(array_map(static fn ($track): ?int => $track->getId(), $cloned->getTracks()))->toBe($expectedTracks)
+            ->and($original?->getYear())->toBe(2026)
+            ->and(array_map(static fn ($track): ?int => $track->getId(), $original->getTracks()))->toBe($expectedTracks)
+            ->and((int) $connection->fetchOne(
+                query: 'SELECT COUNT(*) FROM playlist_csv_job WHERE playlist_id = ?',
+                params: [$cloned->getId()],
+            ))->toBe(1);
+    } finally {
+        $connection->delete(table: 'playlist', criteria: ['slug' => $slug]);
+        $connection->delete(table: 'playlist', criteria: ['id' => $reserved->getId()]);
+        $connection->delete(table: 'playlist', criteria: ['id' => $source->getId()]);
+        foreach ([$first, $second] as $track) {
+            $connection->delete(table: 'track', criteria: ['id' => $track->getId()]);
+        }
+        $connection->delete(table: 'artist', criteria: ['id' => $artist->getId()]);
         $connection->delete(table: 'site_user', criteria: ['email' => $email]);
     }
 });

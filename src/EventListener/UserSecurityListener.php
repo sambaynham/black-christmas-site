@@ -30,6 +30,7 @@ final readonly class UserSecurityListener
         'playlist_suggest_track_legacy',
         'playlist_admin_view',
         'playlist_admin_edit',
+        'playlist_admin_clone',
         'playlist_admin_edit_track',
         'playlist_admin_delete_entry',
         'playlist_admin_delete',

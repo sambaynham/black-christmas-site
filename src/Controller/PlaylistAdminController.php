@@ -14,7 +14,9 @@ use App\Services\Playlist\Domain\Playlist;
 use App\Services\Playlist\Domain\PlaylistEntry;
 use App\Services\Playlist\Service\Interfaces\PlaylistServiceInterface;
 use App\Services\User\Domain\UserPermissionEnum;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -69,6 +71,37 @@ final class PlaylistAdminController extends AbstractController
         }
 
         return $this->render(view: 'playlist/edit.html.twig', parameters: ['playlist' => $playlist, 'form' => $form]);
+    }
+
+    #[Route('/clone', name: 'playlist_admin_clone', methods: ['GET', 'POST'])]
+    public function clonePlaylist(string $slug, Request $request): Response
+    {
+        $source = $this->findPlaylist(slug: $slug);
+        $input = PlaylistDetailsInput::fromPlaylist(playlist: $source);
+        $input->name = $source->getName() . ' (copy)';
+        $input->year = null;
+        $input->spotifyPlaylistUrl = null;
+        $form = $this->createForm(type: PlaylistDetailsType::class, data: $input, options: [
+            'csrf_token_id' => 'playlist_admin_clone_' . $source->getId(),
+        ]);
+        $form->handleRequest(request: $request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $playlist = $this->playlists->clonePlaylist(source: $source, target: $input->toDto());
+                $this->addFlash(type: 'playlist_admin_status', message: 'Playlist cloned.');
+
+                return $this->redirectToRoute(
+                    route: 'playlist_admin_view',
+                    parameters: ['slug' => $playlist->getSlug()],
+                    status: Response::HTTP_SEE_OTHER,
+                );
+            } catch (UniqueConstraintViolationException) {
+                $form->addError(error: new FormError(message: 'Another playlist was created at the same time. Try again.'));
+            }
+        }
+
+        return $this->render(view: 'playlist/clone.html.twig', parameters: ['playlist' => $source, 'form' => $form]);
     }
 
     #[Route('/entries/{entryId}/edit', name: 'playlist_admin_edit_track', requirements: ['entryId' => '[1-9][0-9]*'], methods: ['GET', 'POST'])]

@@ -9,6 +9,7 @@
         <a id="playlist-admin-back" class="btn btn-outline-secondary" href="{{ path('playlist_manage') }}">Manage playlists</a>
         <a id="playlist-admin-public-view" class="btn btn-outline-primary" href="{{ path('playlist_view', {slug: playlist.slug}) }}">View Playlist</a>
         <a id="playlist-admin-edit" class="btn btn-outline-primary" href="{{ path('playlist_admin_edit', {slug: playlist.slug}) }}">Edit playlist</a>
+        <a id="playlist-admin-clone" class="btn btn-outline-primary" href="{{ path('playlist_admin_clone', {slug: playlist.slug}) }}">Clone playlist</a>
         <a id="playlist-admin-delete" class="btn btn-outline-danger" href="{{ path('playlist_admin_delete', {
             slug: playlist.slug,
             sort: sort.value,

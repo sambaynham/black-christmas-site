@@ -150,6 +150,25 @@ final readonly class PlaylistService implements PlaylistServiceInterface
 
     public function createPlaylistFromDto(PlaylistDto $data): Playlist
     {
+        $playlist = $this->makePlaylist(data: $data);
+        $this->savePlaylist(playlist: $playlist);
+
+        return $playlist;
+    }
+
+    public function clonePlaylist(Playlist $source, PlaylistDto $target): Playlist
+    {
+        $playlist = $this->makePlaylist(data: $target);
+        foreach ($this->findPlaylistEntries(playlist: $source) as $entry) {
+            $playlist->addTrack(track: $entry->getTrack());
+        }
+        $this->savePlaylist(playlist: $playlist);
+
+        return $playlist;
+    }
+
+    private function makePlaylist(PlaylistDto $data): Playlist
+    {
         if ($data->slug === null) {
             $sequence = 1;
             do {
@@ -166,10 +185,7 @@ final readonly class PlaylistService implements PlaylistServiceInterface
             );
         }
 
-        $playlist = Playlist::make(data: $data);
-        $this->savePlaylist(playlist: $playlist);
-
-        return $playlist;
+        return Playlist::make(data: $data);
     }
 
     public function backfillPlaylist(Playlist $source, PlaylistDto $target): Playlist

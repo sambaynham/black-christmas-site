@@ -1,0 +1,19 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Clone playlist | Black Christmas{% endblock %}
+
+{% block management_body %}
+<main id="clone-playlist" class="container col-xl-7 py-4 py-lg-5">
+    <h1 class="h2 mb-3 text-break">Clone {{ playlist.name }}</h1>
+    <p>Choose a name and year for the new playlist. Tracks will be copied in their current order.</p>
+    {{ form_start(form, {attr: {id: 'clone-playlist-form'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.year) }}
+        {{ form_row(form.blurb) }}
+        {{ form_row(form.spotifyPlaylistUrl) }}
+        <button id="clone-playlist-submit" class="btn btn-primary" type="submit">Clone playlist</button>
+        <a id="clone-playlist-cancel" class="btn btn-outline-secondary" href="{{ path('playlist_admin_view', {slug: playlist.slug}) }}">Cancel</a>
+    {{ form_end(form) }}
+</main>
+{% endblock %}
