@@ -70,7 +70,8 @@ final readonly class UserSecurityListener
 
         $headers = $event->getResponse()->headers;
         $headers->set(key: 'Cache-Control', values: 'no-store, private');
-        $policy = "default-src 'none'; img-src 'self' data:; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+        $policy = "default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self';"
+            . " form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
         $headers->set(key: 'Content-Security-Policy', values: $policy);
         $headers->set(key: 'X-Frame-Options', values: 'DENY');
         $headers->set(key: 'X-Content-Type-Options', values: 'nosniff');

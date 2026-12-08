@@ -64,7 +64,10 @@ it('only lets contributors and admins submit a track suggestion', function (User
         $page = $browser->request('GET', $olderView);
         $page = $browser->click($page->filter('#public-suggest-track')->link());
         self::assertResponseIsSuccessful();
-        expect($page->filter('#suggest-playlist-track')->text())->toContain($playlist->getName());
+        expect($page->filter('#suggest-playlist-track-title.public-playlist-title.display-4')->text())
+            ->toBe('Suggest a track for ' . $playlist->getName())
+            ->and($browser->getResponse()->headers->get('Content-Security-Policy'))
+            ->toContain("default-src 'none'", "font-src 'self'");
         $browser->submit($page->filter('#suggest-playlist-track-submit')->form([
             'track_suggestion[trackName]' => 'Suggested song',
             'track_suggestion[artistName]' => 'Artist',

@@ -1,0 +1,15 @@
+<footer id="public-playlist-footer" class="public-playlist container pb-4">
+    <nav class="border-top border-secondary-subtle pt-3 d-flex flex-wrap align-items-baseline justify-content-end gap-3 small" aria-label="Account">
+        {% if app.user %}
+            {% if is_granted('playlist.admin') %}
+                <a id="public-footer-admin" class="link-body-emphasis link-offset-2" href="{{ path('playlist_manage') }}">Admin</a>
+            {% endif %}
+            <form method="post" action="{{ path('user_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button id="public-footer-logout" class="btn btn-link link-body-emphasis link-offset-2 p-0 small" type="submit">Log out</button>
+            </form>
+        {% else %}
+            <a id="public-footer-login" class="link-body-emphasis link-offset-2" href="{{ path('user_login') }}">Login</a>
+        {% endif %}
+    </nav>
+</footer>

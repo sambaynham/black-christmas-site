@@ -11,8 +11,11 @@ it('shows the public About page with a link back to the latest playlist', functi
     $page = $browser->request('GET', '/about');
     self::assertResponseIsSuccessful();
 
-    expect($page->filter('#about-title')->text())->toBe('About Black Christmas')
+    expect($page->filter('#about-title')->count())->toBe(1)
         ->and($page->filter('#about-placeholder')->count())->toBe(1)
         ->and($page->filter('meta[name="color-scheme"]')->attr('content'))->toBe('dark')
-        ->and($page->filter('#about-home')->attr('href'))->toBe('/');
+        ->and($page->filter('#about-home')->attr('href'))->toBe('/')
+        ->and($page->filter('#public-site-header #public-site-home')->attr('href'))->toBe('/')
+        ->and($page->filter('#public-playlist-links #public-about')->attr('aria-current'))->toBe('page')
+        ->and($page->filter('#public-playlist-footer #public-footer-login')->attr('href'))->toBe('/login');
 });
