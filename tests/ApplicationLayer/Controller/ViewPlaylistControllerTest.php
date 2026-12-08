@@ -136,6 +136,7 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         expect($page->filter('#public-homepage-logo')->attr('src'))->toBe('/images/black-christmas-logo.png')
             ->and($page->filter('#public-footer-login')->attr('href'))->toBe('/login')
             ->and($page->filter('#public-footer-admin')->count())->toBe(0)
+            ->and($page->filter('#public-footer-logout')->count())->toBe(0)
             ->and($page->filter('#public-playlist-title')->text())->toBe($latest->getName())
             ->and($page->filter('#public-playlist-blurb')->text())->toBe('The latest playlist blurb.')
             ->and($page->filter('#public-playlist-spotify')->attr('href'))->toBe($latest->getSpotifyPlaylistUrl())
@@ -167,7 +168,7 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
     }
 });
 
-it('shows the admin footer link only to signed-in admins', function (UserRoleEnum $role, bool $showAdmin): void {
+it('lets any signed-in user log out and shows the admin link only to admins', function (UserRoleEnum $role, bool $showAdmin): void {
     $browser = self::createClient();
     $container = self::getContainer();
     $connection = $container->get(id: EntityManagerInterface::class)->getConnection();
@@ -191,6 +192,12 @@ it('shows the admin footer link only to signed-in admins', function (UserRoleEnu
         if ($showAdmin) {
             expect($page->filter('#public-footer-admin')->attr('href'))->toBe('/manage/playlists');
         }
+
+        $browser->submit($page->filter('#public-footer-logout')->form());
+        self::assertResponseRedirects('/login');
+        $page = $browser->request('GET', '/');
+        expect($page->filter('#public-footer-login')->count())->toBe(1)
+            ->and($page->filter('#public-footer-logout')->count())->toBe(0);
     } finally {
         self::getContainer()->get(id: EntityManagerInterface::class)->getConnection()
             ->delete(table: 'site_user', criteria: ['email' => $email]);

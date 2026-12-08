@@ -53,3 +53,11 @@ Invitees register at `/register` with the invited email address, invitation code
 The public playlist pages share the permanent playlist URL, including when opened from the homepage. The CSV download contains the current ordered playlist entries and their stored track, artist, and album metadata.
 
 After applying database migrations, keep the `playlist-csv-worker` service running in the environment. It generates the download for existing playlists and refreshes it after playlist or catalogue changes. To process the queue once from the application container, run `php bin/console app:playlist:generate-csv`.
+
+For a direct Linux deployment using the `black-christmas-csv-worker.service` systemd unit, run this from the site checkout after deploying code and applying migrations:
+
+```sh
+composer restart-workers
+```
+
+Run it as your deploy user with permission to restart the service through `sudo`.

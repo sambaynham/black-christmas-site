@@ -62,6 +62,7 @@
         "symfony/polyfill-php84": "*"
     },
     "scripts": {
+        "restart-workers": "sudo systemctl restart black-christmas-csv-worker.service",
         "auto-scripts": {
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
