@@ -6,5 +6,7 @@
     {% if form is defined %}
         {% form_theme form 'bootstrap_5_layout.html.twig' %}
     {% endif %}
-    {% block management_body %}{% endblock %}
+    <div class="text-start">
+        {% block management_body %}{% endblock %}
+    </div>
 {% endblock %}

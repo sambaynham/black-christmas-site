@@ -56,7 +56,7 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
             ->and($page->filter('#public-playlist-blurb em')->count())->toBe(0)
             ->and($page->filter('#public-playlist table')->count())->toBe(0)
             ->and($page->filter('#site-favicon')->attr('href'))->toBe('/images/favicon-32.png')
-            ->and($page->filter('#public-playlist-spotify')->attr('href'))->toBe($spotifyUrl)
+            ->and($page->filter('#public-playlist-actions #public-playlist-spotify')->attr('href'))->toBe($spotifyUrl)
             ->and($page->filter('#playlist-stylesheet')->attr('href'))->toBe('/build/playlist.css')
             ->and($page->filter('#public-playlist-tracks details')->extract(['id']))
                 ->toBe([
@@ -160,10 +160,16 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
             ->and($page->filter('#public-footer-logout')->count())->toBe(0)
             ->and($page->filter('#public-playlist-title')->text())->toBe($latest->getName())
             ->and($page->filter('#public-playlist-blurb')->text())->toBe('The latest playlist blurb.')
-            ->and($page->filter('#public-playlist-spotify')->attr('href'))->toBe($latest->getSpotifyPlaylistUrl())
-            ->and($page->filter('#playlist-share')->attr('href'))->toEndWith('/playlists/' . $latest->getSlug())
+            ->and($page->filter('#public-playlist-actions #public-playlist-spotify')->attr('href'))->toBe($latest->getSpotifyPlaylistUrl())
+            ->and($page->filter('#public-playlist-actions #playlist-share')->attr('href'))->toEndWith('/playlists/' . $latest->getSlug())
             ->and($page->filter('#playlist-share-url')->attr('value'))->toBe($page->filter('#playlist-share')->attr('href'))
             ->and($page->filter('#playlist-download-csv')->attr('href'))->toBe('/playlists/' . $latest->getSlug() . '/download.csv');
+
+        $homepageHeader = $page->filter('#public-playlist-header.text-start')->html();
+        $page = $browser->request('GET', '/playlists/' . $latest->getSlug());
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#public-playlist-header.text-start')->html())->toBe($homepageHeader);
+        $page = $browser->request('GET', '/');
 
         $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'int']));
         self::assertResponseIsSuccessful();

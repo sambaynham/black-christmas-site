@@ -3,9 +3,9 @@
 {% block title %}The Black Christmas Playlist{% endblock %}
 
 {% block body %}
-<div class="min-vh-100 d-flex flex-column">
-    <header id="public-site-header" class="public-playlist container text-center pt-4 pb-3">
-        <a id="public-site-home" class="d-inline-block link-body-emphasis text-decoration-none" href="{{ path('homepage') }}">
+<div class="min-vh-100 d-flex flex-column text-start">
+    <header id="public-site-header" class="public-playlist container pt-4 pb-3">
+        <a id="public-site-home" class="d-block link-body-emphasis text-decoration-none" href="{{ path('homepage') }}">
             <img id="public-site-logo" class="public-site-logo d-block mx-auto mb-3"
                  src="{{ app.request.basePath }}/images/black-christmas-logo.png"
                  width="750" height="750" alt="">
