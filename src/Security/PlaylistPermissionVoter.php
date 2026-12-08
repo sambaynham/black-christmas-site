@@ -16,6 +16,7 @@ final class PlaylistPermissionVoter extends Voter
     protected function supports(string $attribute, mixed $subject): bool
     {
         return $subject === null && in_array($attribute, [
+            UserPermissionEnum::SuggestTrack->value,
             UserPermissionEnum::AddPlaylistTrack->value,
             UserPermissionEnum::CreatePlaylist->value,
             UserPermissionEnum::AdministerPlaylist->value,

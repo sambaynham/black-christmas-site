@@ -68,6 +68,26 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
             ->and($page->filter(sprintf('#public-track-player-%d', $first->getId()))->attr('loading'))->toBe('lazy')
             ->and($page->filter(sprintf('#public-track-player-%d', $second->getId()))->count())->toBe(0);
 
+        expect($page->filter('#playlist-search-suggestions option')->extract(['value']))
+            ->toBe(['Zebra ' . $suffix, 'Artist ' . $suffix, 'Alpine ' . $suffix]);
+
+        $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'EBR']));
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#public-track-' . $first->getId())->count())->toBe(1)
+            ->and($page->filter('#public-track-' . $second->getId())->count())->toBe(0)
+            ->and($page->filter('#public-track-' . $third->getId())->count())->toBe(1);
+        $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'rTis']));
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#public-playlist-tracks details')->extract(['id']))->toBe([
+            'public-track-details-' . $first->getId(),
+            'public-track-details-' . $second->getId(),
+            'public-track-details-' . $third->getId(),
+        ]);
+        $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'no match']));
+        expect($page->filter('#playlist-search-empty')->count())->toBe(1);
+        $page = $browser->click($page->filter('#playlist-search-clear')->link());
+        expect($page->filter('#public-playlist-tracks details')->count())->toBe(3);
+
         $page = $browser->request('GET', sprintf('/playlists/%s', $empty->getSlug()));
         self::assertResponseIsSuccessful();
         expect($page->filter('#public-playlist-blurb')->count())->toBe(0)
@@ -106,6 +126,9 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         spotifyPlaylistUrl: 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL',
     ));
     $older = $service->createPlaylist(name: 'A lower year ' . $suffix, year: 9998);
+    $artist = $service->createArtist(name: 'Winter ' . $suffix);
+    $track = $service->createTrack(name: 'A cold night ' . $suffix, artist: $artist);
+    $entry = $service->createPlaylistEntry(playlist: $latest, track: $track);
 
     try {
         $page = $browser->request('GET', '/');
@@ -119,6 +142,10 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
             ->and($page->filter('#playlist-share')->attr('href'))->toEndWith('/playlists/' . $latest->getSlug())
             ->and($page->filter('#playlist-share-url')->attr('value'))->toBe($page->filter('#playlist-share')->attr('href'))
             ->and($page->filter('#playlist-download-csv')->attr('href'))->toBe('/playlists/' . $latest->getSlug() . '/download.csv');
+
+        $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'int']));
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#public-track-' . $entry->getId())->count())->toBe(1);
 
         $page = $browser->click($page->filter('#public-previous-lists')->link());
         self::assertResponseIsSuccessful();
@@ -135,6 +162,8 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         foreach ([$first, $latest, $older] as $playlist) {
             $connection->delete(table: 'playlist', criteria: ['id' => $playlist->getId()]);
         }
+        $connection->delete(table: 'track', criteria: ['id' => $track->getId()]);
+        $connection->delete(table: 'artist', criteria: ['id' => $artist->getId()]);
     }
 });
 

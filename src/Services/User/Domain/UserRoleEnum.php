@@ -16,6 +16,7 @@ enum UserRoleEnum: string
         return match ($this) {
             self::User => [],
             self::Contributor => [
+                UserPermissionEnum::SuggestTrack,
                 UserPermissionEnum::AddPlaylistTrack,
                 UserPermissionEnum::CreatePlaylist,
             ],

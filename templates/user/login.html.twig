@@ -5,6 +5,9 @@
 {% block body %}
 <main id="user-login" class="container col-lg-6 col-xl-4 py-4 py-md-5">
     <h1 class="h2 mb-3">Sign in</h1>
+    {% for message in app.flashes('contributor_registered') %}
+        <p id="contributor-registered-{{ loop.index }}" class="alert alert-success" role="status">{{ message }}</p>
+    {% endfor %}
     {% if has_error %}
         <p id="user-login-error" class="alert alert-danger" role="alert">Sign-in failed. Check your details or try again later.</p>
     {% endif %}
@@ -20,5 +23,6 @@
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
         <button id="user-login-submit" class="btn btn-primary" type="submit">Sign in</button>
     </form>
+    <a id="contributor-registration-link" class="d-inline-block mt-3" href="{{ path('contributor_register') }}">Register with an invitation</a>
 </main>
 {% endblock %}

@@ -2,12 +2,6 @@
 
 {% block title %}Suggest a track | {{ playlist.name }}{% endblock %}
 
-{% block javascripts %}
-    {% if recaptcha_site_key is not null %}
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    {% endif %}
-{% endblock %}
-
 {% block body %}
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 <main id="suggest-playlist-track" class="public-playlist container py-4 py-md-5">
@@ -18,12 +12,7 @@
         {{ form_row(form.trackName) }}
         {{ form_row(form.artistName) }}
         {{ form_row(form.spotifyTrack) }}
-        {% if recaptcha_site_key is not null %}
-            <div id="suggestion-recaptcha" class="g-recaptcha mb-3" data-sitekey="{{ recaptcha_site_key }}"></div>
-        {% elseif not form.vars.submitted %}
-            <p id="suggestion-recaptcha-unavailable" class="alert alert-warning">Track suggestions are temporarily unavailable.</p>
-        {% endif %}
-        <button id="suggest-playlist-track-submit" class="btn btn-primary" type="submit"{{ recaptcha_site_key is null ? ' disabled' : '' }}>Send suggestion</button>
+        <button id="suggest-playlist-track-submit" class="btn btn-primary" type="submit">Send suggestion</button>
         <a id="suggest-playlist-track-cancel" class="btn btn-outline-light" href="{{ path('playlist_view', {slug: playlist.slug}) }}">Cancel</a>
     {{ form_end(form) }}
 </main>

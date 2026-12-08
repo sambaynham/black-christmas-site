@@ -8,5 +8,7 @@ use App\Services\User\Domain\User;
 
 interface UserRepositoryInterface
 {
+    public function loadUserByIdentifier(string $identifier): ?User;
+
     public function save(User $user): void;
 }

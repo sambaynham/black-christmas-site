@@ -42,9 +42,11 @@ docker run --rm -v "$PWD:/app" -w /app node:24-bookworm-slim sh -c 'npm ci && np
 
 Build the asset before deploying. With dependencies installed, `npm run watch` rebuilds when the Sass files change. Add `--context podman` after `docker` if you use that context.
 
-## Public track suggestions
+## Contributor invitations and track suggestions
 
-Register a Google reCAPTCHA v2 **I'm not a robot** checkbox for the hostname where the site runs. Set `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` in the site's ignored `.env.local` or supply them to the PHP application environment. The form accepts suggestions only when Google verifies the visitor's response. Leave Google's domain validation enabled and keep the secret server-side.
+An admin can open **Contributor invitations** from **Manage playlists**, generate a code for an email address, and send the code and registration link to the invitee. Codes expire after seven days. The admin can revoke a pending code from the same page.
+
+Invitees register at `/register` with the invited email address, invitation code, and a password. Signed-in contributors and admins can use **Suggest a track** on public playlist pages.
 
 ## Sharing and CSV downloads
 

@@ -16,6 +16,9 @@ final readonly class UserSecurityListener
     private const int SESSION_IDLE_SECONDS = 1800;
     private const array PROTECTED_ROUTES = [
         'user_login',
+        'contributor_register',
+        'contributor_invitation_manage',
+        'contributor_invitation_revoke',
         'user_account',
         'user_logout',
         'playlist_manage',
@@ -65,11 +68,6 @@ final readonly class UserSecurityListener
         $headers = $event->getResponse()->headers;
         $headers->set(key: 'Cache-Control', values: 'no-store, private');
         $policy = "default-src 'none'; img-src 'self' data:; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
-        if ($request->attributes->get('_route') === 'playlist_suggest_track') {
-            $policy .= "; script-src https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/;"
-                . " frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;"
-                . " connect-src https://www.google.com/recaptcha/";
-        }
         $headers->set(key: 'Content-Security-Policy', values: $policy);
         $headers->set(key: 'X-Frame-Options', values: 'DENY');
         $headers->set(key: 'X-Content-Type-Options', values: 'nosniff');

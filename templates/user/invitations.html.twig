@@ -1,0 +1,49 @@
+{% extends 'playlist/_admin-layout.html.twig' %}
+
+{% block title %}Contributor invitations | Black Christmas{% endblock %}
+
+{% block management_body %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+<main id="contributor-invitations" class="container py-4 py-lg-5">
+    <a id="contributor-invitations-back" href="{{ path('playlist_manage') }}">Manage playlists</a>
+    <h1 class="h2 my-3">Contributor invitations</h1>
+    {% if code %}
+        <div id="contributor-invitation-generated" class="alert alert-success">
+            <label class="form-label" for="contributor-invitation-code">Invitation code</label>
+            <input id="contributor-invitation-code" class="form-control font-monospace" value="{{ code }}" readonly
+                   aria-describedby="contributor-invitation-instructions">
+            <p id="contributor-invitation-instructions" class="mb-0 mt-2">
+                Copy this code now. Send it with the <a href="{{ url('contributor_register') }}">registration link</a>.
+                The code expires in seven days.
+            </p>
+        </div>
+    {% endif %}
+    {{ form_start(form, {attr: {id: 'contributor-invitation-form', class: 'mb-4'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.email) }}
+        <button id="contributor-invitation-submit" type="submit" class="btn btn-primary">Generate code</button>
+    {{ form_end(form) }}
+    {% if invitations %}
+        <ul id="contributor-invitation-list" class="list-group">
+            {% for invitation in invitations %}
+                {% set status = invitation.status(now) %}
+                <li id="contributor-invitation-{{ invitation.id }}"
+                    class="list-group-item d-flex gap-2 flex-wrap align-items-center justify-content-between">
+                    <div class="text-break">
+                        {{ invitation.email }}
+                        <span id="contributor-invitation-status-{{ invitation.id }}" class="badge text-bg-secondary">{{ status }}</span>
+                        <span class="text-body-secondary">Expires {{ invitation.expiresAt|date('j M Y, H:i T') }}</span>
+                    </div>
+                    {% if status == 'Pending' %}
+                        <form method="post" action="{{ path('contributor_invitation_revoke', {id: invitation.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('contributor_invitation_revoke_' ~ invitation.id) }}">
+                            <button id="contributor-invitation-revoke-{{ invitation.id }}" type="submit"
+                                    class="btn btn-sm btn-outline-danger">Revoke</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</main>
+{% endblock %}

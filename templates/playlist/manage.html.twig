@@ -8,6 +8,9 @@
         <h1 class="h2 mb-0">Playlists</h1>
         <nav class="d-flex flex-wrap gap-2" aria-label="Playlist management">
             <a id="manage-playlists-account" class="btn btn-outline-secondary" href="{{ path('user_account') }}">Account</a>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a id="manage-contributor-invitations" class="btn btn-outline-secondary" href="{{ path('contributor_invitation_manage') }}">Contributor invitations</a>
+            {% endif %}
             {% if is_granted('playlist.create') %}
                 <a id="manage-playlists-create" class="btn btn-primary" href="{{ path('playlist_create') }}">Create playlist</a>
             {% endif %}
