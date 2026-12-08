@@ -9,7 +9,7 @@
             <img id="public-site-logo" class="public-site-logo d-block mx-auto mb-3"
                  src="{{ app.request.basePath }}/images/black-christmas-logo.png"
                  width="750" height="750" alt="">
-            <span class="public-playlist-title d-block display-5">The Black Christmas Playlist</span>
+            <span id="public-site-title" class="public-playlist-title d-block display-5 text-center">The Black Christmas Playlist</span>
         </a>
     </header>
     <nav id="public-playlist-links" class="sticky-top bg-body border-top border-bottom border-secondary-subtle"
@@ -27,7 +27,12 @@
                 <a id="public-about" class="nav-link link-body-emphasis{{ app.current_route == 'about' ? ' active fw-semibold' : '' }}"
                    href="{{ path('about') }}"{% if app.current_route == 'about' %} aria-current="page"{% endif %}>About</a>
             </li>
-            {% block playlist_navigation %}{% endblock %}
+            {% if is_granted('playlist.suggest_track') %}
+                <li class="nav-item">
+                    <a id="public-suggest-track" class="nav-link link-body-emphasis"
+                       href="{{ path('playlist_suggest_track') }}">Suggest a track</a>
+                </li>
+            {% endif %}
         </ul>
     </nav>
     {% block public_body %}{% endblock %}

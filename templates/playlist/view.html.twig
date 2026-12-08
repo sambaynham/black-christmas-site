@@ -11,15 +11,6 @@
     {% endif %}
 {% endblock %}
 
-{% block playlist_navigation %}
-    {% if playlist and is_granted('playlist.suggest_track') %}
-        <li class="nav-item">
-            <a id="public-suggest-track" class="nav-link link-body-emphasis"
-               href="{{ path('playlist_suggest_track', {slug: playlist.slug}) }}">Suggest a track</a>
-        </li>
-    {% endif %}
-{% endblock %}
-
 {% block public_body %}
 {% set homepage = app.current_route == 'homepage' %}
 <div class="flex-grow-1 d-flex flex-column">

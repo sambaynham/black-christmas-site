@@ -17,15 +17,17 @@ it('only lets contributors and admins submit a track suggestion', function (User
     expect($connection->fetchOne(query: 'SELECT current_database()'))->toBe('black_christmas_test');
 
     $suffix = bin2hex(random_bytes(8));
-    $playlist = $container->get(id: PlaylistServiceInterface::class)
-        ->createPlaylist(name: 'Suggestion playlist ' . $suffix, year: 2026);
+    $playlists = $container->get(id: PlaylistServiceInterface::class);
+    $older = $playlists->createPlaylist(name: 'Older suggestion playlist ' . $suffix, year: 9998);
+    $playlist = $playlists->createPlaylist(name: 'Latest suggestion playlist ' . $suffix, year: 9999);
     $user = $container->get(id: UserServiceInterface::class)->createUser(
         email: $suffix . '@example.com',
         password: bin2hex(random_bytes(24)),
         role: $role,
     );
     $view = '/playlists/' . $playlist->getSlug();
-    $suggest = $view . '/suggest';
+    $olderView = '/playlists/' . $older->getSlug();
+    $suggest = '/suggest-a-track';
     $spotifyId = '0123456789ABCDEFGHIJKL';
 
     try {
@@ -48,8 +50,21 @@ it('only lets contributors and admins submit a track suggestion', function (User
             return;
         }
 
+        foreach (['/', '/about', '/playlists', $olderView, $view] as $url) {
+            $page = $browser->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            expect($page->filter('#public-playlist-links #public-suggest-track')->attr('href'))->toBe($suggest);
+        }
+
+        $page = $browser->request('GET', $olderView . '/suggest');
+        self::assertResponseIsSuccessful();
+        expect($page->filter('#suggest-playlist-track-form')->attr('action'))->toBe($suggest)
+            ->and($page->filter('#suggest-playlist-track')->text())->toContain($playlist->getName());
+
+        $page = $browser->request('GET', $olderView);
         $page = $browser->click($page->filter('#public-suggest-track')->link());
         self::assertResponseIsSuccessful();
+        expect($page->filter('#suggest-playlist-track')->text())->toContain($playlist->getName());
         $browser->submit($page->filter('#suggest-playlist-track-submit')->form([
             'track_suggestion[trackName]' => 'Suggested song',
             'track_suggestion[artistName]' => 'Artist',
@@ -63,6 +78,7 @@ it('only lets contributors and admins submit a track suggestion', function (User
         $suggestions = $service->findTrackSuggestions(playlist: $playlist);
         expect($suggestions)->toHaveCount(1)
             ->and($suggestions[0]->getSpotifyTrackUri())->toBe('spotify:track:' . $spotifyId)
+            ->and($service->findTrackSuggestions(playlist: $older))->toBe([])
             ->and($service->findPlaylistEntries(playlist: $playlist))->toBe([]);
         expect((int) $connection->fetchOne(
             query: 'SELECT submitted_by_id FROM track_suggestion WHERE id = ?',
@@ -70,6 +86,7 @@ it('only lets contributors and admins submit a track suggestion', function (User
         ))->toBe($user->getId());
     } finally {
         $connection->delete(table: 'playlist', criteria: ['id' => $playlist->getId()]);
+        $connection->delete(table: 'playlist', criteria: ['id' => $older->getId()]);
         $connection->delete(table: 'site_user', criteria: ['id' => $user->getId()]);
     }
 })->with(UserRoleEnum::cases());

@@ -27,6 +27,7 @@ final readonly class UserSecurityListener
         'playlist_create',
         'playlist_add_track',
         'playlist_suggest_track',
+        'playlist_suggest_track_legacy',
         'playlist_admin_view',
         'playlist_admin_edit',
         'playlist_admin_edit_track',

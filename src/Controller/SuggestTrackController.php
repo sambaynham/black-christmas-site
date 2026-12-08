@@ -28,13 +28,15 @@ final class SuggestTrackController extends AbstractController
     ) {
     }
 
-    #[Route('/playlists/{slug}/suggest', name: 'playlist_suggest_track', methods: ['GET', 'POST'])]
+    #[Route('/suggest-a-track', name: 'playlist_suggest_track', methods: ['GET', 'POST'])]
+    #[Route('/playlists/{slug}/suggest', name: 'playlist_suggest_track_legacy', methods: ['GET', 'POST'])]
     #[IsGranted(UserPermissionEnum::SuggestTrack->value)]
-    public function suggest(string $slug, Request $request, #[CurrentUser] User $user): Response
+    public function suggest(Request $request, #[CurrentUser] User $user): Response
     {
-        $playlist = $this->playlists->findPlaylistBySlug(slug: $slug) ?? throw $this->createNotFoundException();
+        $playlist = $this->playlists->findLatestPlaylist() ?? throw $this->createNotFoundException('There is no playlist to suggest tracks for yet.');
         $input = new TrackSuggestionInput();
         $form = $this->createForm(type: TrackSuggestionType::class, data: $input, options: [
+            'action' => $this->generateUrl(route: 'playlist_suggest_track'),
             'csrf_token_id' => 'playlist_suggest_track_' . $playlist->getId(),
         ]);
         $form->handleRequest(request: $request);
@@ -48,7 +50,7 @@ final class SuggestTrackController extends AbstractController
 
                 return $this->redirectToRoute(
                     route: 'playlist_view',
-                    parameters: ['slug' => $slug],
+                    parameters: ['slug' => $playlist->getSlug()],
                     status: Response::HTTP_SEE_OTHER,
                 );
             }
