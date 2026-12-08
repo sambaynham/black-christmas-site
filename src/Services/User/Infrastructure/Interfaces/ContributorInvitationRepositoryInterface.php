@@ -17,6 +17,10 @@ interface ContributorInvitationRepositoryInterface
 
     public function lockById(int $id): ?ContributorInvitation;
 
-    /** @param callable(): bool $operation */
-    public function transactional(callable $operation): bool;
+    /**
+     * @template T
+     * @param callable(): T $operation
+     * @return T
+     */
+    public function transactional(callable $operation): mixed;
 }

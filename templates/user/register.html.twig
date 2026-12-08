@@ -15,5 +15,6 @@
         <button id="contributor-registration-submit" type="submit" class="btn btn-primary">Register</button>
         <a id="contributor-registration-sign-in" href="{{ path('user_login') }}" class="btn btn-outline-light">Sign in</a>
     {{ form_end(form) }}
+    <a id="contributor-registration-request" class="d-inline-block mt-3" href="{{ path('contributor_invitation_request') }}">Request an invitation</a>
 </main>
 {% endblock %}

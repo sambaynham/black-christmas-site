@@ -7,23 +7,69 @@
 <main id="contributor-invitations" class="container py-4 py-lg-5">
     <a id="contributor-invitations-back" href="{{ path('playlist_manage') }}">Manage playlists</a>
     <h1 class="h2 my-3">Contributor invitations</h1>
-    {% if code %}
+    {% if issued %}
         <div id="contributor-invitation-generated" class="alert alert-success">
             <label class="form-label" for="contributor-invitation-code">Invitation code</label>
-            <input id="contributor-invitation-code" class="form-control font-monospace" value="{{ code }}" readonly
+            <input id="contributor-invitation-code" class="form-control font-monospace" value="{{ issued.code }}" readonly
                    aria-describedby="contributor-invitation-instructions">
             <p id="contributor-invitation-instructions" class="mb-0 mt-2">
-                Copy this code now. Send it with the <a href="{{ url('contributor_register') }}">registration link</a>.
+                Copy this code now and send it to {{ issued.email }} with the <a href="{{ url('contributor_register') }}">registration link</a>.
                 The code expires in seven days.
             </p>
         </div>
     {% endif %}
+    {% for message in app.flashes('contributor_invitation_denied') %}
+        <p class="alert alert-success" role="status">{{ message }}</p>
+    {% endfor %}
+    <section id="contributor-invitation-requests" class="mb-4" aria-labelledby="invitation-requests-heading">
+        <h2 id="invitation-requests-heading" class="h4">Pending requests</h2>
+        {% if requests %}
+            <ul class="list-group">
+                {% for request in requests %}
+                    <li id="contributor-invitation-request-{{ request.id }}" class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="text-break">
+                            {{ request.email }}
+                            <span class="text-body-secondary">Requested {{ request.requestedAt|date('j M Y') }}</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form method="post" action="{{ path('contributor_invitation_request_decide', {id: request.id, decision: 'approve'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('contributor_invitation_request_approve_' ~ request.id) }}">
+                                <button id="contributor-invitation-request-approve-{{ request.id }}" type="submit" class="btn btn-sm btn-primary">Generate code</button>
+                            </form>
+                            <form method="post" action="{{ path('contributor_invitation_request_decide', {id: request.id, decision: 'deny'}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('contributor_invitation_request_deny_' ~ request.id) }}">
+                                <button id="contributor-invitation-request-deny-{{ request.id }}" type="submit" class="btn btn-sm btn-outline-danger">Deny and block</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-body-secondary">No pending requests.</p>
+        {% endif %}
+    </section>
+
+    <section id="contributor-invitation-blocked" class="mb-4" aria-labelledby="invitation-blocked-heading">
+        <h2 id="invitation-blocked-heading" class="h4">Blocked email addresses</h2>
+        {% if blocked %}
+            <ul class="list-group">
+                {% for request in blocked %}
+                    <li id="contributor-invitation-blocked-{{ request.id }}" class="list-group-item text-break">{{ request.email }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-body-secondary">No blocked email addresses.</p>
+        {% endif %}
+    </section>
+
+    <h2 class="h4">Generate a code manually</h2>
     {{ form_start(form, {attr: {id: 'contributor-invitation-form', class: 'mb-4'}}) }}
         {{ form_errors(form) }}
         {{ form_row(form.email) }}
         <button id="contributor-invitation-submit" type="submit" class="btn btn-primary">Generate code</button>
     {{ form_end(form) }}
     {% if invitations %}
+        <h2 class="h4">Issued invitations</h2>
         <ul id="contributor-invitation-list" class="list-group">
             {% for invitation in invitations %}
                 {% set status = invitation.status(now) %}

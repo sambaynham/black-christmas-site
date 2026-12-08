@@ -17,6 +17,8 @@ final readonly class UserSecurityListener
     private const array PROTECTED_ROUTES = [
         'user_login',
         'contributor_register',
+        'contributor_invitation_request',
+        'contributor_invitation_request_decide',
         'contributor_invitation_manage',
         'contributor_invitation_revoke',
         'user_account',

@@ -54,7 +54,9 @@ Build the asset before deploying. With dependencies installed, `npm run watch` r
 
 ## Contributor invitations and track suggestions
 
-An admin can open **Contributor invitations** from **Manage playlists**, generate a code for an email address, and send the code and registration link to the invitee. Codes expire after seven days. The admin can revoke a pending code from the same page.
+Visitors can request an invitation at `/request-invitation`. Open **Contributor invitations** from **Manage playlists** to review pending requests. Approving a request generates a code to send with the registration link. Denying it adds the address to the blocked list and prevents future requests, code issuance, and registration with any outstanding code for that address.
+
+Admins can also generate codes manually from the same page. Codes expire after seven days and can be revoked before they are used.
 
 Invitees register at `/register` with the invited email address, invitation code, and a password. Signed-in contributors and admins can use **Suggest a track** on public playlist pages.
 

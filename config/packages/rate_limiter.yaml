@@ -1,5 +1,9 @@
 framework:
     rate_limiter:
+        contributor_invitation_request:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
         contributor_registration:
             policy: sliding_window
             limit: 10

@@ -50,7 +50,12 @@ final class ContributorInvitationRepository extends ServiceEntityRepository impl
         );
     }
 
-    public function transactional(callable $operation): bool
+    /**
+     * @template T
+     * @param callable(): T $operation
+     * @return T
+     */
+    public function transactional(callable $operation): mixed
     {
         return $this->getEntityManager()->wrapInTransaction(func: $operation);
     }

@@ -1,15 +1,16 @@
 for (const panel of document.querySelectorAll<HTMLDetailsElement>('#public-playlist-tracks details')) {
   const player = panel.querySelector<HTMLIFrameElement>('iframe[data-spotify-player]');
-  const source = player?.getAttribute('src');
-  if (!player || !source) {
+  if (!player) {
     continue;
   }
 
+  const placeholder = document.createComment('Spotify player');
   panel.addEventListener('toggle', () => {
-    if (!panel.open) {
-      player.removeAttribute('src');
-    } else if (player.getAttribute('src') !== source) {
-      player.setAttribute('src', source);
+    if (panel.open) {
+      placeholder.replaceWith(player);
+    } else {
+      // Detaching the iframe ends playback even if lazy loading delays navigation.
+      player.replaceWith(placeholder);
     }
   });
 }

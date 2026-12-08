@@ -152,6 +152,7 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         $page = $browser->request('GET', '/');
         self::assertResponseIsSuccessful();
         expect($page->filter('#public-homepage-logo')->attr('src'))->toBe('/images/black-christmas-logo.png')
+            ->and($page->filter('#public-playlist-links #public-about')->attr('href'))->toBe('/about')
             ->and($page->filter('#public-footer-login')->attr('href'))->toBe('/login')
             ->and($page->filter('#public-footer-admin')->count())->toBe(0)
             ->and($page->filter('#public-footer-logout')->count())->toBe(0)
