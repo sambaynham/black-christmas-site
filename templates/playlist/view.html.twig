@@ -1,6 +1,6 @@
-{% extends 'base.html.twig' %}
+{% extends 'public.html.twig' %}
 
-{% block title %}{{ playlist.name ?? 'Black Christmas' }}{% endblock %}
+{% block title %}{{ playlist.name ?? 'The Black Christmas Playlist' }}{% endblock %}
 
 {% block javascripts %}
     {% if playlist %}
@@ -11,40 +11,34 @@
     {% endif %}
 {% endblock %}
 
-{% block body %}
+{% block playlist_navigation %}
+    {% if playlist %}
+        {% if playlist.spotifyPlaylistUrl %}
+            <li class="nav-item">
+                <a id="public-playlist-spotify" class="nav-link link-body-emphasis" href="{{ playlist.spotifyPlaylistUrl }}">Listen on Spotify</a>
+            </li>
+        {% endif %}
+        <li class="nav-item d-flex align-items-center">
+            <a id="playlist-share" class="nav-link link-body-emphasis" href="{{ url('playlist_view', {slug: playlist.slug}) }}">Share</a>
+            <span id="playlist-share-status" class="small text-body-secondary" role="status"></span>
+        </li>
+        {% if is_granted('playlist.suggest_track') %}
+            <li class="nav-item">
+                <a id="public-suggest-track" class="nav-link link-body-emphasis"
+                   href="{{ path('playlist_suggest_track', {slug: playlist.slug}) }}">Suggest a track</a>
+            </li>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block public_body %}
 {% set homepage = app.current_route == 'homepage' %}
-<div class="min-vh-100 d-flex flex-column">
+<div class="flex-grow-1 d-flex flex-column">
     <main id="public-playlist" class="public-playlist container flex-grow-1 py-4 py-md-5">
         <header id="public-playlist-header" class="mb-4 mb-md-5{{ homepage ? ' text-center' : '' }}">
-            {% if homepage %}
-                <img id="public-homepage-logo" class="public-homepage-logo d-block mx-auto mb-4"
-                     src="{{ app.request.basePath }}/images/black-christmas-logo.png"
-                     width="750" height="750" alt="Black Christmas">
-            {% endif %}
             <h1 id="public-playlist-title" class="public-playlist-title display-4 mb-3">{{ playlist.name ?? 'Black Christmas' }}</h1>
             {% if playlist is not null and playlist.blurb is not null %}
                 <p id="public-playlist-blurb" class="public-playlist-blurb fs-5 text-body-secondary mb-0{{ homepage ? ' mx-auto text-start' : '' }}">{{ playlist.blurb }}</p>
-            {% endif %}
-            {% if homepage or playlist %}
-                <nav id="public-playlist-links" class="d-flex flex-wrap gap-3 mt-4{{ homepage ? ' justify-content-center' : '' }}" aria-label="Playlists">
-                    {% if homepage %}
-                        <a id="public-previous-lists" class="link-body-emphasis link-offset-2" href="{{ path('playlist_archive') }}">Previous Lists</a>
-                    {% endif %}
-                    {% if playlist %}
-                        {% if playlist.spotifyPlaylistUrl %}
-                            <a id="public-playlist-spotify" class="link-body-emphasis link-offset-2"
-                               href="{{ playlist.spotifyPlaylistUrl }}">Listen on Spotify</a>
-                        {% endif %}
-                        <a id="playlist-share" class="link-body-emphasis link-offset-2"
-                           href="{{ url('playlist_view', {slug: playlist.slug}) }}">Share</a>
-                        <span id="playlist-share-status" class="small text-body-secondary" role="status"></span>
-                        {% if is_granted('playlist.suggest_track') %}
-                            <a id="public-suggest-track" class="link-body-emphasis link-offset-2"
-                               href="{{ path('playlist_suggest_track', {slug: playlist.slug}) }}">Suggest a track</a>
-                        {% endif %}
-                    {% endif %}
-                    <a id="public-about" class="link-body-emphasis link-offset-2" href="{{ path('about') }}">About</a>
-                </nav>
             {% endif %}
         </header>
         {% if app.request.hasPreviousSession %}

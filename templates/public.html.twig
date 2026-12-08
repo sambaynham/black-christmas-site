@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}The Black Christmas Playlist{% endblock %}
+
+{% block body %}
+<div class="min-vh-100 d-flex flex-column">
+    <header id="public-site-header" class="public-playlist container text-center pt-4 pb-3">
+        <a id="public-site-home" class="d-inline-block link-body-emphasis text-decoration-none" href="{{ path('homepage') }}">
+            <img id="public-site-logo" class="public-site-logo d-block mx-auto mb-3"
+                 src="{{ app.request.basePath }}/images/black-christmas-logo.png"
+                 width="750" height="750" alt="">
+            <span class="public-playlist-title d-block display-5">The Black Christmas Playlist</span>
+        </a>
+    </header>
+    <nav id="public-playlist-links" class="sticky-top bg-body border-top border-bottom border-secondary-subtle"
+         aria-label="Main navigation">
+        <ul class="public-playlist container nav justify-content-center align-items-center py-1">
+            <li class="nav-item">
+                <a id="public-latest-playlist" class="nav-link link-body-emphasis{{ app.current_route == 'homepage' ? ' active fw-semibold' : '' }}"
+                   href="{{ path('homepage') }}"{% if app.current_route == 'homepage' %} aria-current="page"{% endif %}>Latest playlist</a>
+            </li>
+            <li class="nav-item">
+                <a id="public-previous-lists" class="nav-link link-body-emphasis{{ app.current_route == 'playlist_archive' ? ' active fw-semibold' : '' }}"
+                   href="{{ path('playlist_archive') }}"{% if app.current_route == 'playlist_archive' %} aria-current="page"{% endif %}>Previous Lists</a>
+            </li>
+            <li class="nav-item">
+                <a id="public-about" class="nav-link link-body-emphasis{{ app.current_route == 'about' ? ' active fw-semibold' : '' }}"
+                   href="{{ path('about') }}"{% if app.current_route == 'about' %} aria-current="page"{% endif %}>About</a>
+            </li>
+            {% block playlist_navigation %}{% endblock %}
+        </ul>
+    </nav>
+    {% block public_body %}{% endblock %}
+</div>
+{% endblock %}

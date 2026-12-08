@@ -151,8 +151,10 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
     try {
         $page = $browser->request('GET', '/');
         self::assertResponseIsSuccessful();
-        expect($page->filter('#public-homepage-logo')->attr('src'))->toBe('/images/black-christmas-logo.png')
-            ->and($page->filter('#public-playlist-links #public-about')->attr('href'))->toBe('/about')
+        expect($page->filter('#public-site-header #public-site-logo')->attr('src'))->toBe('/images/black-christmas-logo.png')
+            ->and($page->filter('#public-site-home')->text())->toBe('The Black Christmas Playlist')
+            ->and($page->filter('#public-playlist #public-site-logo')->count())->toBe(0)
+            ->and($page->filter('#public-playlist-links.sticky-top #public-about')->attr('href'))->toBe('/about')
             ->and($page->filter('#public-footer-login')->attr('href'))->toBe('/login')
             ->and($page->filter('#public-footer-admin')->count())->toBe(0)
             ->and($page->filter('#public-footer-logout')->count())->toBe(0)
@@ -177,7 +179,8 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         $page = $browser->click($page->filter('#previous-playlist-link-' . $first->getId())->link());
         self::assertResponseIsSuccessful();
         expect($page->filter('#public-playlist-title')->text())->toBe($first->getName())
-            ->and($page->filter('#public-homepage-logo')->count())->toBe(0);
+            ->and($page->filter('#public-site-header #public-site-logo')->count())->toBe(1)
+            ->and($page->filter('#public-playlist #public-site-logo')->count())->toBe(0);
     } finally {
         $connection = self::getContainer()->get(id: EntityManagerInterface::class)->getConnection();
         foreach ([$first, $latest, $older] as $playlist) {
