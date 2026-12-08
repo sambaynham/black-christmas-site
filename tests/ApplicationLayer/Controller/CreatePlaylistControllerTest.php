@@ -62,6 +62,7 @@ it('creates a playlist with a slug from the management form', function (UserRole
         $page = $browser->click($page->filter('#manage-playlists-create')->link());
         self::assertResponseIsSuccessful();
         expect($page->filter('html')->attr('data-bs-theme'))->toBe('light')
+            ->and($page->filter('meta[name="color-scheme"]')->attr('content'))->toBe('light')
             ->and($page->filter('#playlist-stylesheet')->attr('href'))->toBe('/build/playlist.css')
             ->and($page->filter('#playlist_details_name.form-control')->count())->toBe(1)
             ->and($page->filter('#create-playlist-submit.btn-primary')->count())->toBe(1);

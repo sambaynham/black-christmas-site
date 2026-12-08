@@ -13,5 +13,6 @@ it('shows the public About page with a link back to the latest playlist', functi
 
     expect($page->filter('#about-title')->text())->toBe('About Black Christmas')
         ->and($page->filter('#about-placeholder')->count())->toBe(1)
+        ->and($page->filter('meta[name="color-scheme"]')->attr('content'))->toBe('dark')
         ->and($page->filter('#about-home')->attr('href'))->toBe('/');
 });

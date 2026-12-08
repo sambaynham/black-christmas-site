@@ -2,6 +2,7 @@
 <html lang="en" data-bs-theme="{% block color_theme %}dark{% endblock %}">
     <head>
         <meta charset="UTF-8">
+        <meta name="color-scheme" content="{{ block('color_theme') }}">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Welcome!{% endblock %}</title>
         <link id="site-favicon" rel="icon" type="image/png" sizes="32x32" href="{{ app.request.basePath }}/images/favicon-32.png">
