@@ -19,6 +19,27 @@
   }
 }
 
+[data-bs-theme="light"] :is(.form-control, .form-select, .form-check-input) {
+  --bs-border-color: #{$control-border-color};
+}
+
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-border-color: #{$control-border-color};
+  --bs-btn-hover-border-color: #{$control-border-color};
+  --bs-btn-active-border-color: #{$control-border-color};
+}
+
+a:focus-visible,
+summary:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 2px solid var(--bs-emphasis-color);
+  outline-offset: 2px;
+}
+
 .public-playlist {
   max-width: 54rem;
   font-family: "IBM Plex Sans", var(--bs-font-sans-serif);

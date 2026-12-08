@@ -1,10 +1,13 @@
 // Override Bootstrap defaults here before importing its Sass.
 $primary: #436d34;
 $danger: #a22c40;
+$light: #eeefee;
 $body-bg-dark: #000;
 $body-color-dark: #eeefee;
+$body-emphasis-color-dark: $body-color-dark;
 $body-secondary-color-dark: #bbc9ba;
 $body-tertiary-bg-dark: #212421;
-$border-color-dark: #444c45;
+$control-border-color: #778478;
+$border-color-dark: $control-border-color;
 $primary-text-emphasis-dark: #caf0bd;
 $primary-bg-subtle-dark: #2c392c;
