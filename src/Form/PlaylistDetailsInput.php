@@ -20,18 +20,30 @@ final class PlaylistDetailsInput
 
     public ?string $blurb = null;
 
+    #[Assert\Regex(
+        pattern: Playlist::SPOTIFY_PLAYLIST_URL_PATTERN,
+        message: 'Enter a Spotify playlist URL from open.spotify.com.',
+    )]
+    public ?string $spotifyPlaylistUrl = null;
+
     public static function fromPlaylist(Playlist $playlist): self
     {
         $input = new self();
         $input->name = $playlist->getName();
         $input->year = (string) $playlist->getYear();
         $input->blurb = $playlist->getBlurb();
+        $input->spotifyPlaylistUrl = $playlist->getSpotifyPlaylistUrl();
 
         return $input;
     }
 
     public function toDto(): PlaylistDto
     {
-        return new PlaylistDto(name: $this->name, year: (int) $this->year, blurb: $this->blurb);
+        return new PlaylistDto(
+            name: $this->name,
+            year: (int) $this->year,
+            blurb: $this->blurb,
+            spotifyPlaylistUrl: $this->spotifyPlaylistUrl,
+        );
     }
 }

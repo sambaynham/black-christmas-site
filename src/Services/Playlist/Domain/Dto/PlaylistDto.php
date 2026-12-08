@@ -11,6 +11,7 @@ final readonly class PlaylistDto
         public int $year,
         public ?string $slug = null,
         public ?string $blurb = null,
+        public ?string $spotifyPlaylistUrl = null,
     ) {
     }
 }

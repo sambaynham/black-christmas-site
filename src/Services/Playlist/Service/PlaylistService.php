@@ -156,7 +156,13 @@ final readonly class PlaylistService implements PlaylistServiceInterface
                 ++$sequence;
             } while ($this->playlistRepository->findBySlug(slug: $slug) !== null);
 
-            $data = new PlaylistDto(name: $data->name, year: $data->year, slug: $slug, blurb: $data->blurb);
+            $data = new PlaylistDto(
+                name: $data->name,
+                year: $data->year,
+                slug: $slug,
+                blurb: $data->blurb,
+                spotifyPlaylistUrl: $data->spotifyPlaylistUrl,
+            );
         }
 
         $playlist = Playlist::make(data: $data);

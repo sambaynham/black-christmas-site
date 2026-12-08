@@ -189,6 +189,7 @@ it('edits the playlist details and clears an optional blurb without changing the
             'playlist_details[name]' => 'Updated playlist ' . $suffix,
             'playlist_details[year]' => '2027',
             'playlist_details[blurb]' => $blurb,
+            'playlist_details[spotifyPlaylistUrl]' => 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL',
         ]));
         self::assertResponseRedirects($path, 303);
         $page = $browser->followRedirect();
@@ -199,15 +200,21 @@ it('edits the playlist details and clears an optional blurb without changing the
         $saved = $service->findPlaylistBySlug(slug: $playlist->getSlug());
         expect($saved?->getName())->toBe('Updated playlist ' . $suffix)
             ->and($saved?->getYear())->toBe(2027)
-            ->and($saved?->getBlurb())->toBe($blurb);
+            ->and($saved?->getBlurb())->toBe($blurb)
+            ->and($saved?->getSpotifyPlaylistUrl())->toBe('https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL');
 
         $page = $browser->click($page->filter('#playlist-admin-edit')->link());
-        $browser->submit($page->filter('#edit-playlist-submit')->form(['playlist_details[blurb]' => '']));
+        $browser->submit($page->filter('#edit-playlist-submit')->form([
+            'playlist_details[blurb]' => '',
+            'playlist_details[spotifyPlaylistUrl]' => '',
+        ]));
         self::assertResponseRedirects($path, 303);
         $page = $browser->followRedirect();
+        $saved = self::getContainer()->get(id: PlaylistServiceInterface::class)
+            ->findPlaylistBySlug(slug: $playlist->getSlug());
         expect($page->filter('#playlist-admin-blurb')->count())->toBe(0)
-            ->and(self::getContainer()->get(id: PlaylistServiceInterface::class)
-                ->findPlaylistBySlug(slug: $playlist->getSlug())?->getBlurb())->toBeNull();
+            ->and($saved?->getBlurb())->toBeNull()
+            ->and($saved?->getSpotifyPlaylistUrl())->toBeNull();
     } finally {
         $connection = self::getContainer()->get(id: EntityManagerInterface::class)->getConnection();
         $connection->delete(table: 'playlist', criteria: ['id' => $playlist->getId()]);

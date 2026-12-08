@@ -16,6 +16,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 #[ORM\Entity(repositoryClass: PlaylistRepository::class)]
 class Playlist
 {
+    public const string SPOTIFY_PLAYLIST_URL_PATTERN = '~\Ahttps://open\.spotify\.com/playlist/[a-zA-Z0-9]{22}(?:\?[^\s]{1,470})?\z~';
+
     private const int FIRST_YEAR = 1;
     private const int LAST_YEAR = 9999;
     private const int MAX_SLUG_LENGTH = 100;
@@ -47,11 +49,14 @@ class Playlist
         ?string $slug = null,
         #[ORM\Column(type: 'text', nullable: true)]
         private ?string $blurb = null,
+        #[ORM\Column(length: 550, nullable: true)]
+        private ?string $spotifyPlaylistUrl = null,
     ) {
         self::validateYear(year: $year);
         $this->entries = new ArrayCollection();
         $this->rename(name: $name);
         $this->blurb = self::normalizeBlurb(blurb: $blurb);
+        $this->spotifyPlaylistUrl = self::normalizeSpotifyPlaylistUrl(url: $spotifyPlaylistUrl);
         $this->slug = $slug ?? self::suggestSlug(name: $this->name);
 
         if (strlen($this->slug) > self::MAX_SLUG_LENGTH || preg_match('/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/D', $this->slug) !== 1) {
@@ -66,6 +71,7 @@ class Playlist
             year: $data->year,
             slug: $data->slug,
             blurb: $data->blurb,
+            spotifyPlaylistUrl: $data->spotifyPlaylistUrl,
         );
     }
 
@@ -103,12 +109,19 @@ class Playlist
         return $this->blurb;
     }
 
+    public function getSpotifyPlaylistUrl(): ?string
+    {
+        return $this->spotifyPlaylistUrl;
+    }
+
     public function updateDetails(PlaylistDto $data): void
     {
         self::validateYear(year: $data->year);
+        $spotifyPlaylistUrl = self::normalizeSpotifyPlaylistUrl(url: $data->spotifyPlaylistUrl);
         $this->rename(name: $data->name);
         $this->year = $data->year;
         $this->blurb = self::normalizeBlurb(blurb: $data->blurb);
+        $this->spotifyPlaylistUrl = $spotifyPlaylistUrl;
     }
 
     private static function validateYear(int $year): void
@@ -116,6 +129,21 @@ class Playlist
         if ($year < self::FIRST_YEAR || $year > self::LAST_YEAR) {
             throw new InvalidArgumentException('A playlist year must be between 1 and 9999.');
         }
+    }
+
+    private static function normalizeSpotifyPlaylistUrl(?string $url): ?string
+    {
+        $url = trim($url ?? '');
+
+        if ($url === '') {
+            return null;
+        }
+
+        if (preg_match(self::SPOTIFY_PLAYLIST_URL_PATTERN, $url) !== 1) {
+            throw new InvalidArgumentException('Enter a Spotify playlist URL from open.spotify.com.');
+        }
+
+        return $url;
     }
 
     private static function normalizeBlurb(?string $blurb): ?string

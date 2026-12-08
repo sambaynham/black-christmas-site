@@ -81,10 +81,18 @@ it('creates a playlist with a slug from the management form', function (UserRole
         expect($service->findPlaylistBySlug(slug: $slug))->toBeNull();
 
         $page = $browser->request('GET', '/manage/playlists/create');
+        $page = $browser->submit($page->filter('#create-playlist-submit')->form([
+            'playlist_details[name]' => $name,
+            'playlist_details[year]' => '2026',
+            'playlist_details[spotifyPlaylistUrl]' => 'https://example.com/playlist/0123456789ABCDEFGHIJKL',
+        ]));
+        self::assertResponseStatusCodeSame(422);
+
         $browser->submit($page->filter('#create-playlist-submit')->form([
             'playlist_details[name]' => $name,
             'playlist_details[year]' => '2026',
             'playlist_details[blurb]' => $blurb,
+            'playlist_details[spotifyPlaylistUrl]' => 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL',
         ]));
         self::assertResponseRedirects('/manage/playlists', 303);
         $page = $browser->followRedirect();
@@ -93,6 +101,7 @@ it('creates a playlist with a slug from the management form', function (UserRole
         expect($playlist?->getName())->toBe($name)
             ->and($playlist?->getYear())->toBe(2026)
             ->and($playlist?->getBlurb())->toBe($blurb)
+            ->and($playlist?->getSpotifyPlaylistUrl())->toBe('https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL')
             ->and($playlist?->getTracks())->toBe([])
             ->and($page->filter('#playlist-created-1')->text())->toBe('Playlist created.')
             ->and($page->filter(sprintf('#playlist-slug-%d', $playlist->getId()))->text())->toBe($slug);

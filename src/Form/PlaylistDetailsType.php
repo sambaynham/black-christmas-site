@@ -7,6 +7,7 @@ namespace App\Form;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -17,7 +18,12 @@ final class PlaylistDetailsType extends AbstractType
         $builder
             ->add('name', TextType::class, ['label' => 'Playlist name'])
             ->add('year', TextType::class, ['attr' => ['inputmode' => 'numeric', 'maxlength' => 4]])
-            ->add('blurb', TextareaType::class, ['required' => false, 'attr' => ['rows' => 8]]);
+            ->add('blurb', TextareaType::class, ['required' => false, 'attr' => ['rows' => 8]])
+            ->add('spotifyPlaylistUrl', UrlType::class, [
+                'label' => 'Spotify playlist URL',
+                'required' => false,
+                'default_protocol' => 'https',
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

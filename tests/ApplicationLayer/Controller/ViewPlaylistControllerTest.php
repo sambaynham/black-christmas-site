@@ -21,7 +21,13 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
     $service = $container->get(id: PlaylistServiceInterface::class);
     $name = 'Public Playlist ' . $suffix;
     $blurb = "An annual playlist.\n\n<em>Literal markup</em>";
-    $playlist = $service->createPlaylistFromDto(data: new PlaylistDto(name: $name, year: 2026, blurb: $blurb));
+    $spotifyUrl = 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL?si=shared';
+    $playlist = $service->createPlaylistFromDto(data: new PlaylistDto(
+        name: $name,
+        year: 2026,
+        blurb: $blurb,
+        spotifyPlaylistUrl: $spotifyUrl,
+    ));
     $empty = $service->createPlaylist(name: 'Empty Playlist ' . $suffix, year: 2026);
     $artist = $service->createArtist(name: 'Artist ' . $suffix);
     $spotifyId = '0123456789ABCDEFGHIJKL';
@@ -41,6 +47,8 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
             ->and($page->filter('#public-playlist-blurb')->text())->toContain('<em>Literal markup</em>')
             ->and($page->filter('#public-playlist-blurb em')->count())->toBe(0)
             ->and($page->filter('#public-playlist table')->count())->toBe(0)
+            ->and($page->filter('#site-favicon')->attr('href'))->toBe('/images/favicon-32.png')
+            ->and($page->filter('#public-playlist-spotify')->attr('href'))->toBe($spotifyUrl)
             ->and($page->filter('#playlist-stylesheet')->attr('href'))->toBe('/build/playlist.css')
             ->and($page->filter('#public-playlist-tracks details')->extract(['id']))
                 ->toBe([
@@ -63,6 +71,7 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
         $page = $browser->request('GET', sprintf('/playlists/%s', $empty->getSlug()));
         self::assertResponseIsSuccessful();
         expect($page->filter('#public-playlist-blurb')->count())->toBe(0)
+            ->and($page->filter('#public-playlist-spotify')->count())->toBe(0)
             ->and($page->filter('#public-playlist-empty')->count())->toBe(1);
     } finally {
         $connection = self::getContainer()->get(id: EntityManagerInterface::class)->getConnection();
@@ -94,6 +103,7 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
         name: 'Latest edition ' . $suffix,
         year: 9999,
         blurb: 'The latest playlist blurb.',
+        spotifyPlaylistUrl: 'https://open.spotify.com/playlist/0123456789ABCDEFGHIJKL',
     ));
     $older = $service->createPlaylist(name: 'A lower year ' . $suffix, year: 9998);
 
@@ -105,6 +115,7 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
             ->and($page->filter('#public-footer-admin')->count())->toBe(0)
             ->and($page->filter('#public-playlist-title')->text())->toBe($latest->getName())
             ->and($page->filter('#public-playlist-blurb')->text())->toBe('The latest playlist blurb.')
+            ->and($page->filter('#public-playlist-spotify')->attr('href'))->toBe($latest->getSpotifyPlaylistUrl())
             ->and($page->filter('#playlist-share')->attr('href'))->toEndWith('/playlists/' . $latest->getSlug())
             ->and($page->filter('#playlist-share-url')->attr('value'))->toBe($page->filter('#playlist-share')->attr('href'))
             ->and($page->filter('#playlist-download-csv')->attr('href'))->toBe('/playlists/' . $latest->getSlug() . '/download.csv');

@@ -28,6 +28,10 @@
                         <a id="public-previous-lists" class="link-body-emphasis link-offset-2" href="{{ path('playlist_archive') }}">Previous Lists</a>
                     {% endif %}
                     {% if playlist %}
+                        {% if playlist.spotifyPlaylistUrl %}
+                            <a id="public-playlist-spotify" class="link-body-emphasis link-offset-2"
+                               href="{{ playlist.spotifyPlaylistUrl }}">Listen on Spotify</a>
+                        {% endif %}
                         <a id="playlist-share" class="link-body-emphasis link-offset-2"
                            href="{{ url('playlist_view', {slug: playlist.slug}) }}">Share</a>
                         <span id="playlist-share-status" class="small text-body-secondary" role="status"></span>
