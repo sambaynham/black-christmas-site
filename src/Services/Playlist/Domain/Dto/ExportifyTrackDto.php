@@ -23,6 +23,7 @@ final readonly class ExportifyTrackDto
         public ?int $durationMs,
         public ?bool $explicit,
         public ?DateTimeImmutable $addedAt,
+        public ?string $isrc = null,
     ) {
     }
 }

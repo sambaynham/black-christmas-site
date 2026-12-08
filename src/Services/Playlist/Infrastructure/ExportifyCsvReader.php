@@ -7,9 +7,11 @@ namespace App\Services\Playlist\Infrastructure;
 use App\Services\Playlist\Domain\Dto\ArtistDto;
 use App\Services\Playlist\Domain\Dto\ExportifyTrackDto;
 use App\Services\Playlist\Domain\ReleaseDatePrecisionEnum;
+use App\Services\Playlist\Domain\Track;
 use App\Services\Playlist\Service\Exceptions\InvalidExportifyFileException;
 use App\Services\Playlist\Service\Exceptions\InvalidExportifyRowException;
 use DateTimeImmutable;
+use InvalidArgumentException;
 
 final class ExportifyCsvReader
 {
@@ -83,6 +85,12 @@ final class ExportifyCsvReader
         [$date, $precision] = $this->releaseDate(value: $release);
         $explicit = $this->value(row: $row, key: 'Explicit');
 
+        try {
+            $isrc = Track::normalizeIsrc(isrc: $this->value(row: $row, key: 'ISRC'));
+        } catch (InvalidArgumentException $exception) {
+            throw new InvalidExportifyRowException(reason: $exception->getMessage());
+        }
+
         return new ExportifyTrackDto(
             uri: $uri,
             name: $name,
@@ -101,6 +109,7 @@ final class ExportifyCsvReader
                 default => throw new InvalidExportifyRowException(reason: 'Explicit must be true or false.'),
             },
             addedAt: $this->timestamp(value: $this->value(row: $row, key: 'Added At')),
+            isrc: $isrc,
         );
     }
 

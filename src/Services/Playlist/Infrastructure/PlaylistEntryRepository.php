@@ -31,10 +31,11 @@ final class PlaylistEntryRepository extends ServiceEntityRepository implements P
         }
 
         return $this->createQueryBuilder(alias: 'entry')
-            ->addSelect('track', 'artist', 'album')
+            ->addSelect('track', 'artist', 'album', 'source')
             ->innerJoin(join: 'entry.track', alias: 'track')
             ->innerJoin(join: 'track.artist', alias: 'artist')
             ->leftJoin(join: 'track.album', alias: 'album')
+            ->leftJoin(join: 'track.sources', alias: 'source')
             ->where('entry.playlist = :playlist')
             ->setParameter(key: 'playlist', value: $playlist)
             ->orderBy(sort: 'entry.position', order: 'ASC')

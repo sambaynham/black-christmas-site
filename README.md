@@ -26,7 +26,7 @@ docker compose --file ../black-christmas-environment/docker-compose.yml exec -T 
 
 Use `-` to read a local file through standard input, or pass a CSV path that exists inside the application container. If you use Podman, add `--context podman` after `docker`.
 
-The command checks the required Exportify headers before writing anything. It reports invalid CSV records by record number and continues. Existing catalogue values and playlist entries take precedence. New playlist entries are appended in CSV order, including any repeated appearances the playlist does not already have. The command never removes entries.
+The command checks the required Exportify headers before writing anything. It reports invalid CSV records by record number and continues. Existing catalogue values and playlist entries take precedence. The optional `ISRC` column fills missing recording codes without replacing stored ones. New playlist entries are appended in CSV order, including any repeated appearances the playlist does not already have. The command never removes entries.
 
 Artist credits are matched by Spotify URI, with a name fallback for records that can be matched unambiguously. The first credit is linked to the track under the current single-artist model. Additional artists are imported into the catalogue. Album release dates retain year, month, or day precision.
 
@@ -73,3 +73,40 @@ composer restart-workers
 ```
 
 Run it as your deploy user with permission to restart the service through `sudo`.
+
+## Apple Music track links
+
+Spotify and Apple Music URIs are stored as track sources. The playlist uses the Spotify source for its track player. A separate lookup checks ISRCs in the UK Apple Music storefront and displays matching links in the accordion. It checks newly imported ISRCs automatically when the worker runs and refreshes previous results after seven days.
+
+Apply the database migrations and use an Apple Music API developer token in `.env.local` (or the worker's environment):
+
+```dotenv
+APPLE_MUSIC_DEVELOPER_TOKEN='YOUR_DEVELOPER_TOKEN'
+```
+
+From the site checkout on the server, clear the production cache after deployment to register the new command, then process the tracks currently due for a check:
+
+```sh
+php8.4 bin/console cache:clear --env=prod --no-debug
+sudo -u www-data /usr/bin/php8.4 bin/console app:track:refresh-apple-music --env=prod --no-debug
+```
+
+For continuous operation, create `/etc/systemd/system/black-christmas-apple-music.service`:
+
+```ini
+[Unit]
+Description=Black Christmas Apple Music lookup worker
+After=postgresql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/black-christmas-site
+ExecStart=/usr/bin/php8.4 bin/console app:track:refresh-apple-music --watch --env=prod --no-debug
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Run `sudo systemctl daemon-reload`, then `sudo systemctl enable --now black-christmas-apple-music.service`. If you use `composer dump-env prod`, refresh it after changing the token. Restart the worker after a deployment or token rotation.

@@ -132,6 +132,7 @@ final readonly class PlaylistImportService implements PlaylistImportServiceInter
             trackNumber: $row->trackNumber,
             durationMs: $row->durationMs,
             addedAt: $row->addedAt,
+            isrc: $row->isrc,
         );
         $this->tracks->save(track: $track, flush: false);
 
@@ -204,6 +205,7 @@ final readonly class PlaylistImportService implements PlaylistImportServiceInter
             durationMs: $row->durationMs,
             explicit: $row->explicit ?? false,
             addedAt: $row->addedAt,
+            isrc: $row->isrc,
         ));
     }
 }

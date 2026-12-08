@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Services\Playlist\Domain\Album;
 use App\Services\Playlist\Domain\Artist;
 use App\Services\Playlist\Domain\Track;
+use App\Services\Playlist\Domain\TrackSource;
+use App\Services\Playlist\Domain\TrackSourceProviderEnum;
 
 it('creates a track from its name and artist', function (): void {
     $artist = new Artist(name: 'Joni Mitchell');
@@ -39,7 +41,10 @@ it('stores track metadata when supplied', function (): void {
         addedAt: $addedAt,
     );
 
+    $source = $track->findSource(provider: TrackSourceProviderEnum::Spotify, storefront: TrackSource::GLOBAL_STOREFRONT);
+
     expect($track->getSpotifyTrackUri())->toBe('spotify:track:0123456789ABCDEFGHIJKL')
+        ->and($source?->getUri())->toBe('spotify:track:0123456789ABCDEFGHIJKL')
         ->and($track->getAlbum())->toBe($album)
         ->and($track->getTrackNumber())->toBe(8)
         ->and($track->getDurationMs())->toBe(240000)

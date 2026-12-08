@@ -19,6 +19,7 @@ final readonly class TrackDto
         public ?int $durationMs = null,
         public bool $explicit = false,
         public ?DateTimeImmutable $addedAt = null,
+        public ?string $isrc = null,
     ) {
     }
 }

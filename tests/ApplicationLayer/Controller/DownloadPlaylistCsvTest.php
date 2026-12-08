@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Services\Playlist\Domain\Dto\TrackDto;
 use App\Services\Playlist\Service\Interfaces\PlaylistCsvExportServiceInterface;
 use App\Services\Playlist\Service\Interfaces\PlaylistServiceInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,13 @@ it('downloads the generated CSV and regenerates affected playlists after catalog
     $playlist = $playlists->createPlaylist(name: 'CSV export ' . $suffix, year: 2026);
     $other = $playlists->createPlaylist(name: 'Shared CSV export ' . $suffix, year: 2025);
     $artist = $playlists->createArtist(name: 'Artist ' . $suffix);
-    $first = $playlists->createTrack(name: 'A track, with a comma', artist: $artist, durationMs: 91000);
+    $spotifyUri = 'spotify:track:0123456789ABCDEFGHIJKL';
+    $first = $playlists->createTrack(
+        name: 'A track, with a comma',
+        artist: $artist,
+        spotifyTrackUri: $spotifyUri,
+        durationMs: 91000,
+    );
     $second = $playlists->createTrack(name: '=Text, not a formula', artist: $artist, explicit: true);
     $entry = $playlists->createPlaylistEntry(playlist: $playlist, track: $first);
     $playlists->createPlaylistEntry(playlist: $playlist, track: $second);
@@ -46,7 +53,7 @@ it('downloads the generated CSV and regenerates affected playlists after catalog
             'Album Name', 'Album URI', 'Album Release Date', 'Album Image URL',
             'Track Number', 'Track Duration (ms)', 'Explicit', 'Added At',
         ])->and(str_getcsv($lines[1], escape: ''))->toBe([
-            '1', 'A track, with a comma', '', $artist->getName(), '', '', '', '', '', '', '91000', 'false', '',
+            '1', 'A track, with a comma', $spotifyUri, $artist->getName(), '', '', '', '', '', '', '91000', 'false', '',
         ])->and(str_getcsv($lines[2], escape: ''))->toBe([
             '2', "'=Text, not a formula", '', $artist->getName(), '', '', '', '', '', '', '', 'true', '',
         ]);
@@ -63,6 +70,27 @@ it('downloads the generated CSV and regenerates affected playlists after catalog
         $exports->generatePending();
         expect($exports->findBySlug(slug: $otherSlug))->toContain('Renamed track')
             ->and($exports->findBySlug(slug: $playlist->getSlug()))->toContain('Renamed track');
+
+        $replacement = 'spotify:track:ABCDEFGHIJKLMNOPQRSTUV';
+        $playlists->updateTrack(track: $managed, data: new TrackDto(
+            name: $managed->getName(),
+            artist: $managed->getArtist(),
+            spotifyTrackUri: $replacement,
+            durationMs: $managed->getDurationMs(),
+        ));
+        $exports->generatePending();
+        expect($exports->findBySlug(slug: $otherSlug))->toContain($replacement)
+            ->and($exports->findBySlug(slug: $playlist->getSlug()))->toContain($replacement);
+
+        $playlists->updateTrack(track: $managed, data: new TrackDto(
+            name: $managed->getName(),
+            artist: $managed->getArtist(),
+            durationMs: $managed->getDurationMs(),
+        ));
+        $exports->generatePending();
+        expect($exports->findBySlug(slug: $otherSlug))->not->toContain($replacement)
+            ->and($connection->fetchOne(query: 'SELECT id FROM track_source WHERE track_id = ?', params: [$first->getId()]))
+            ->toBeFalse();
 
         $playlists->deletePlaylistEntry(playlistEntry: $playlists->findPlaylistEntry(id: $entry->getId()));
         $exports->generatePending();
