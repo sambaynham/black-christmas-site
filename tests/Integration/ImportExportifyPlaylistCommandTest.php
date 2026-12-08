@@ -57,32 +57,36 @@ it('preflights headers, skips invalid records and merges the export without repl
         fwrite($csv, "\xEF\xBB\xBF");
         fputcsv($csv, [
             'Track URI', 'Track Name', 'Artist URI(s)', 'Artist Name(s)', 'Album URI', 'Album Name',
-            'Album Release Date', 'Album Image URL', 'Track Number', 'Track Duration (ms)', 'Explicit', 'Added At',
+            'Album Release Date', 'Album Image URL', 'Track Number', 'Track Duration (ms)', 'Explicit', 'Added At', 'ISRC',
         ], escape: '');
         fputcsv($csv, [
             $trackUri, 'Catalogue track', $artistUri, 'Catalogue artist', $existingAlbumUri, 'CSV album',
-            '2001', 'https://example.com/cover.jpg', '4', '120000', 'true', '2026-12-07T15:00:00Z',
+            '2001', 'https://example.com/cover.jpg', '4', '120000', 'true', '2026-12-07T15:00:00Z', 'gb-abc-26-12345',
         ], escape: '');
         fputcsv($csv, [
             $invalidTrackUri, 'Invalid track', '', 'Do not insert', $invalidAlbumUri, 'Incomplete album',
-            '', '', '', '', '', '',
+            '', '', '', '', '', '', '',
         ], escape: '');
         fputcsv($csv, [
             $newTrackUri, 'New track', $artistUri . ', ' . $guestUri, 'CSV artist, Guest\\, Jr.',
-            $newAlbumUri, 'New album', '1996', '', '', '180000', 'false', '',
+            $newAlbumUri, 'New album', '1996', '', '', '180000', 'false', '', 'USABC2601234',
         ], escape: '');
         fputcsv($csv, [
             $trackUri, 'CSV track', $artistUri, 'CSV artist', $existingAlbumUri, 'Different album',
-            '1999', 'https://example.com/other.jpg', '9', '500', 'true', '2026-12-08T10:00:00Z',
+            '1999', 'https://example.com/other.jpg', '9', '500', 'true', '2026-12-08T10:00:00Z', 'GBABC2699999',
+        ], escape: '');
+        fputcsv($csv, [
+            'spotify:track:' . str_repeat('I', 22), 'Invalid ISRC track', '', 'Invalid ISRC artist', '', '',
+            '', '', '', '', '', '', 'not-a-code',
         ], escape: '');
         fclose($csv);
 
         $exitCode = $command->execute(input: $input);
         expect($exitCode)->toBe(0, $command->getDisplay())
-            ->and($command->getDisplay())->toContain('Record 3:', '2 added, 1 already present, 1 skipped');
+            ->and($command->getDisplay())->toContain('Record 3:', 'ISRC must be a valid 12-character recording code.', '2 added, 1 already present, 2 skipped');
         $exitCode = $command->execute(input: $input);
         expect($exitCode)->toBe(0, $command->getDisplay())
-            ->and($command->getDisplay())->toContain('0 added, 3 already present, 1 skipped');
+            ->and($command->getDisplay())->toContain('0 added, 3 already present, 2 skipped');
 
         $playlistId = $playlist->getId();
         $originalId = $original->getId();
@@ -92,7 +96,14 @@ it('preflights headers, skips invalid records and merges the export without repl
             ->toBe(['Keep this track', 'Catalogue track', 'New track', 'Catalogue track'])
             ->and($loaded[1]->getId())->toBe($originalId)
             ->and($loaded[3])->toBe($loaded[1])
+            ->and($loaded[0]->getIsrc())->toBeNull()
+            ->and($loaded[1]->getIsrc())->toBe('GBABC2612345')
+            ->and($loaded[2]->getIsrc())->toBe('USABC2601234')
             ->and($loaded[1]->getSpotifyTrackUri())->toBe($trackUri)
+            ->and($connection->fetchOne(
+                query: "SELECT uri FROM track_source WHERE track_id = ? AND provider = 'spotify'",
+                params: [$originalId],
+            ))->toBe($trackUri)
             ->and($loaded[1]->getArtist()->getName())->toBe('Catalogue artist')
             ->and($loaded[1]->getArtist()->getSpotifyArtistUri())->toBe($artistUri)
             ->and($loaded[1]->getAlbum()->getName())->toBe('Catalogue album')

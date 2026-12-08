@@ -9,6 +9,8 @@ use App\Services\Playlist\Domain\Artist;
 use App\Services\Playlist\Domain\Playlist;
 use App\Services\Playlist\Domain\PlaylistEntry;
 use App\Services\Playlist\Domain\Track;
+use App\Services\Playlist\Domain\TrackSource;
+use App\Services\Playlist\Domain\TrackSourceProviderEnum;
 use App\Services\Playlist\Infrastructure\Export\Storage\PlaylistCsvJob;
 use App\Services\Playlist\Infrastructure\Export\Storage\PlaylistCsvJobDto;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
@@ -22,6 +24,7 @@ final class QueuePlaylistCsvChanges
     {
         $manager = $event->getObjectManager();
         $unitOfWork = $manager->getUnitOfWork();
+        $inserted = $unitOfWork->getScheduledEntityInsertions();
         $updated = $unitOfWork->getScheduledEntityUpdates();
         $deleted = $unitOfWork->getScheduledEntityDeletions();
         $deletedPlaylists = [];
@@ -42,7 +45,17 @@ final class QueuePlaylistCsvChanges
         }
 
         if ($targets === []) {
-            foreach (array_merge($unitOfWork->getScheduledEntityInsertions(), $updated, $deleted) as $entity) {
+            foreach (array_merge($inserted, $updated, $deleted) as $entity) {
+                if ($entity instanceof TrackSource && $entity->getTrack()->getId() !== null
+                    && $entity->matches(provider: TrackSourceProviderEnum::Spotify, storefront: TrackSource::GLOBAL_STOREFRONT)) {
+                    $targets[] = null;
+                    break;
+                }
+            }
+        }
+
+        if ($targets === []) {
+            foreach (array_merge($inserted, $updated, $deleted) as $entity) {
                 $playlist = match (true) {
                     $entity instanceof Playlist => $entity,
                     $entity instanceof PlaylistEntry => $entity->getPlaylist(),

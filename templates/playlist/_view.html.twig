@@ -45,6 +45,7 @@
         <ol id="public-playlist-tracks" class="playlist-accordion accordion list-unstyled mb-0" aria-label="Tracks">
             {% for entry in entries %}
                 {% set track = entry.track %}
+                {% set appleMusicUrl = track.appleMusicUrl %}
                 {% set spotify = track.spotifyTrackUri matches '/^spotify:track:[a-zA-Z0-9]{22}$/' %}
                 <li id="public-track-{{ entry.id }}" class="accordion-item">
                     <details id="public-track-details-{{ entry.id }}" name="public-playlist-tracks">
@@ -76,7 +77,7 @@
                                         <dt>Duration</dt><dd>{{ (track.durationMs // 60000) }}:{{ '%02d'|format((track.durationMs // 1000) % 60) }}</dd>
                                     {% endif %}
                                 </dl>
-                            {% elseif not spotify %}
+                            {% elseif not spotify and not appleMusicUrl %}
                                 <p class="text-body-secondary mb-0">No additional track details.</p>
                             {% endif %}
                             {% if spotify %}
@@ -87,8 +88,18 @@
                                         title="Spotify player for {{ track.name }} by {{ track.artist.name }}"
                                         height="152" loading="lazy"
                                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-                                <a id="public-track-spotify-{{ entry.id }}" class="link-light link-offset-2"
-                                   href="https://open.spotify.com/track/{{ spotifyId }}">Listen on Spotify</a>
+                            {% endif %}
+                            {% if spotify or appleMusicUrl %}
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% if spotify %}
+                                        <a id="public-track-spotify-{{ entry.id }}" class="link-light link-offset-2"
+                                           href="https://open.spotify.com/track/{{ spotifyId }}">Listen on Spotify</a>
+                                    {% endif %}
+                                    {% if appleMusicUrl %}
+                                        <a id="public-track-apple-music-{{ entry.id }}" class="link-light link-offset-2"
+                                           href="{{ appleMusicUrl }}">Listen on Apple Music</a>
+                                    {% endif %}
+                                </div>
                             {% endif %}
                         </div>
                     </details>

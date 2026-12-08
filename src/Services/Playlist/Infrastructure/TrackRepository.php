@@ -6,6 +6,9 @@ namespace App\Services\Playlist\Infrastructure;
 
 use App\Services\Playlist\Domain\Artist;
 use App\Services\Playlist\Domain\Track;
+use App\Services\Playlist\Domain\TrackSource;
+use App\Services\Playlist\Domain\TrackSourceProviderEnum;
+use Doctrine\ORM\QueryBuilder;
 use App\Services\Playlist\Infrastructure\Interfaces\TrackRepositoryInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -51,12 +54,34 @@ final class TrackRepository extends ServiceEntityRepository implements TrackRepo
     /** @return list<Track> */
     public function findBySpotifyTrackUri(string $uri): array
     {
-        return $this->findBy(criteria: ['spotifyTrackUri' => $uri]);
+        return $this->queryWithSpotifySource()
+            ->where('spotify.uri = :uri')
+            ->setParameter(key: 'uri', value: $uri)
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return list<Track> */
     public function findWithoutUriByNameAndArtist(string $name, Artist $artist): array
     {
-        return $this->findBy(criteria: ['name' => $name, 'artist' => $artist, 'spotifyTrackUri' => null]);
+        return $this->queryWithSpotifySource()
+            ->where('track.name = :name AND track.artist = :artist AND spotify.uri IS NULL')
+            ->setParameter(key: 'name', value: $name)
+            ->setParameter(key: 'artist', value: $artist)
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function queryWithSpotifySource(): QueryBuilder
+    {
+        return $this->createQueryBuilder(alias: 'track')
+            ->leftJoin(
+                join: 'track.sources',
+                alias: 'spotify',
+                conditionType: 'WITH',
+                condition: 'spotify.provider = :provider AND spotify.storefront = :storefront',
+            )
+            ->setParameter(key: 'provider', value: TrackSourceProviderEnum::Spotify->value)
+            ->setParameter(key: 'storefront', value: TrackSource::GLOBAL_STOREFRONT);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Playlist\Infrastructure\Export;
 
+use App\Services\Playlist\Domain\TrackSource;
+use App\Services\Playlist\Domain\TrackSourceProviderEnum;
 use App\Services\Playlist\Service\Interfaces\PlaylistCsvExportServiceInterface;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -86,7 +88,7 @@ final readonly class PlaylistCsvExportService implements PlaylistCsvExportServic
     {
         $rows = $this->connection->iterateNumeric(
             query: <<<SQL
-                SELECT entry.position, track.name, track.spotify_track_uri, artist.name, artist.spotify_artist_uri,
+                SELECT entry.position, track.name, spotify.uri, artist.name, artist.spotify_artist_uri,
                        album.name, album.album_uri,
                        CASE album.release_date_precision
                            WHEN 'year' THEN to_char(album.release_date, 'YYYY')
@@ -99,11 +101,13 @@ final readonly class PlaylistCsvExportService implements PlaylistCsvExportServic
                 FROM playlist_entry entry
                 JOIN track ON track.id = entry.track_id
                 JOIN artist ON artist.id = track.artist_id
+                LEFT JOIN track_source spotify ON spotify.track_id = track.id
+                    AND spotify.provider = ? AND spotify.storefront = ?
                 LEFT JOIN album ON album.id = track.album_id
                 WHERE entry.playlist_id = ?
                 ORDER BY entry.position ASC
                 SQL,
-            params: [$playlistId],
+            params: [TrackSourceProviderEnum::Spotify->value, TrackSource::GLOBAL_STOREFRONT, $playlistId],
         );
 
         $stream = fopen('php://temp', 'w+b');
