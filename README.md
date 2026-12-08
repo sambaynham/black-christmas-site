@@ -30,6 +30,16 @@ The command checks the required Exportify headers before writing anything. It re
 
 Artist credits are matched by Spotify URI, with a name fallback for records that can be matched unambiguously. The first credit is linked to the track under the current single-artist model. Additional artists are imported into the catalogue. Album release dates retain year, month, or day precision.
 
+## Backfill past playlists
+
+On the deployed server, pass the source playlist slug and an earlier year:
+
+```sh
+php8.4 bin/console app:playlist:backfill 2026 2025 --env=prod --no-debug
+```
+
+This creates **Black Christmas 2025**, with slug `2025`. It reuses tracks added before 1 January 2026 at midnight UTC and keeps them in source playlist order. Tracks with no added date are omitted. The command leaves the source playlist and any playlist already using the target slug untouched. Run it once for each year you want to recreate.
+
 ## Playlist theme and asset build
 
 The latest playlist is served at `/`. Every playlist has its own link at `/playlists/{slug}`. Its accordion uses native HTML and Bootstrap styles, and the admin table sorts through Symfony.

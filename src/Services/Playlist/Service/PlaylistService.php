@@ -25,6 +25,7 @@ use App\Services\Playlist\Infrastructure\Interfaces\TrackRepositoryInterface;
 use App\Services\Playlist\Infrastructure\Interfaces\TrackSuggestionRepositoryInterface;
 use App\Services\Playlist\Service\Interfaces\PlaylistServiceInterface;
 use DateTimeImmutable;
+use InvalidArgumentException;
 
 final readonly class PlaylistService implements PlaylistServiceInterface
 {
@@ -166,6 +167,29 @@ final readonly class PlaylistService implements PlaylistServiceInterface
         }
 
         $playlist = Playlist::make(data: $data);
+        $this->savePlaylist(playlist: $playlist);
+
+        return $playlist;
+    }
+
+    public function backfillPlaylist(Playlist $source, PlaylistDto $target): Playlist
+    {
+        $playlist = Playlist::make(data: $target);
+        if ($playlist->getYear() >= $source->getYear()) {
+            throw new InvalidArgumentException('The backfill year must be earlier than the source playlist year.');
+        }
+
+        $cutoff = new DateTimeImmutable(sprintf('%04d-01-01T00:00:00Z', $playlist->getYear() + 1));
+
+        foreach ($this->findPlaylistEntries(playlist: $source) as $entry) {
+            $track = $entry->getTrack();
+            $addedAt = $track->getAddedAt();
+
+            if ($addedAt !== null && $addedAt < $cutoff) {
+                $playlist->addTrack(track: $track);
+            }
+        }
+
         $this->savePlaylist(playlist: $playlist);
 
         return $playlist;

@@ -31,11 +31,19 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
     $empty = $service->createPlaylist(name: 'Empty Playlist ' . $suffix, year: 2026);
     $artist = $service->createArtist(name: 'Artist ' . $suffix);
     $spotifyId = '0123456789ABCDEFGHIJKL';
-    $zebra = $service->createTrack(name: 'Zebra ' . $suffix, artist: $artist, spotifyTrackUri: 'spotify:track:' . $spotifyId, explicit: true);
+    $zebra = $service->createTrack(
+        name: 'Zebra ' . $suffix,
+        artist: $artist,
+        spotifyTrackUri: 'spotify:track:' . $spotifyId,
+        explicit: true,
+        addedAt: new DateTimeImmutable('2027-01-01T00:59:59+01:00'),
+    );
     $alpine = $service->createTrack(name: 'Alpine ' . $suffix, artist: $artist);
     $first = $service->createPlaylistEntry(playlist: $playlist, track: $zebra);
     $second = $service->createPlaylistEntry(playlist: $playlist, track: $alpine);
     $third = $service->createPlaylistEntry(playlist: $playlist, track: $zebra);
+    $historic = $service->createPlaylist(name: 'Historic playlist ' . $suffix, year: 2025);
+    $historicEntry = $service->createPlaylistEntry(playlist: $historic, track: $zebra);
 
     try {
         $page = $browser->request('GET', sprintf('/playlists/%s', $playlist->getSlug()));
@@ -66,6 +74,8 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
             ->and($page->filter(sprintf('#public-track-player-%d', $first->getId()))->attr('src'))
                 ->toBe('https://open.spotify.com/embed/track/' . $spotifyId)
             ->and($page->filter(sprintf('#public-track-player-%d', $first->getId()))->attr('loading'))->toBe('lazy')
+            ->and($page->filter('#public-track-new-' . $first->getId())->text())->toBe('New in 2026')
+            ->and($page->filter('#public-track-new-' . $second->getId())->count())->toBe(0)
             ->and($page->filter(sprintf('#public-track-player-%d', $second->getId()))->count())->toBe(0);
 
         expect($page->filter('#playlist-search-suggestions option')->extract(['value']))
@@ -88,6 +98,9 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
         $page = $browser->click($page->filter('#playlist-search-clear')->link());
         expect($page->filter('#public-playlist-tracks details')->count())->toBe(3);
 
+        $page = $browser->request('GET', '/playlists/' . $historic->getSlug());
+        expect($page->filter('#public-track-new-' . $historicEntry->getId())->count())->toBe(0);
+
         $page = $browser->request('GET', sprintf('/playlists/%s', $empty->getSlug()));
         self::assertResponseIsSuccessful();
         expect($page->filter('#public-playlist-blurb')->count())->toBe(0)
@@ -97,6 +110,7 @@ it('shows the title, optional plain-text blurb and ordered accordion to a signed
         $connection = self::getContainer()->get(id: EntityManagerInterface::class)->getConnection();
         $connection->delete(table: 'playlist', criteria: ['id' => $playlist->getId()]);
         $connection->delete(table: 'playlist', criteria: ['id' => $empty->getId()]);
+        $connection->delete(table: 'playlist', criteria: ['id' => $historic->getId()]);
         $connection->delete(table: 'track', criteria: ['id' => $zebra->getId()]);
         $connection->delete(table: 'track', criteria: ['id' => $alpine->getId()]);
         $connection->delete(table: 'artist', criteria: ['id' => $artist->getId()]);
@@ -127,7 +141,11 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
     ));
     $older = $service->createPlaylist(name: 'A lower year ' . $suffix, year: 9998);
     $artist = $service->createArtist(name: 'Winter ' . $suffix);
-    $track = $service->createTrack(name: 'A cold night ' . $suffix, artist: $artist);
+    $track = $service->createTrack(
+        name: 'A cold night ' . $suffix,
+        artist: $artist,
+        addedAt: new DateTimeImmutable('9999-12-01T00:00:00Z'),
+    );
     $entry = $service->createPlaylistEntry(playlist: $latest, track: $track);
 
     try {
@@ -146,7 +164,8 @@ it('shows the highest-year playlist on the front page and breaks ties by creatio
 
         $page = $browser->submit($page->filter('#playlist-search-submit')->form(['q' => 'int']));
         self::assertResponseIsSuccessful();
-        expect($page->filter('#public-track-' . $entry->getId())->count())->toBe(1);
+        expect($page->filter('#public-track-' . $entry->getId())->count())->toBe(1)
+            ->and($page->filter('#public-track-new-' . $entry->getId())->text())->toBe('New in 9999');
 
         $page = $browser->click($page->filter('#public-previous-lists')->link());
         self::assertResponseIsSuccessful();

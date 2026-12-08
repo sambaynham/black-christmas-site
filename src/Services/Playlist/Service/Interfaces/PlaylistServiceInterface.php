@@ -64,6 +64,8 @@ interface PlaylistServiceInterface
 
     public function createPlaylistFromDto(PlaylistDto $data): Playlist;
 
+    public function backfillPlaylist(Playlist $source, PlaylistDto $target): Playlist;
+
     public function savePlaylist(Playlist $playlist): void;
 
     public function updatePlaylist(Playlist $playlist, PlaylistDto $data): void;

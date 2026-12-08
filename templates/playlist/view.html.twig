@@ -6,6 +6,9 @@
     {% if playlist %}
         <script type="module" src="{{ app.request.basePath }}/build/playlist-share.js"></script>
     {% endif %}
+    {% if entries %}
+        <script type="module" src="{{ app.request.basePath }}/build/playlist-spotify.js"></script>
+    {% endif %}
 {% endblock %}
 
 {% block body %}
@@ -80,7 +83,12 @@
                             <summary id="public-track-toggle-{{ entry.id }}" class="accordion-button collapsed py-3">
                                 <span class="playlist-track-number text-body-secondary" aria-hidden="true">{{ entry.position }}</span>
                                 <span class="playlist-track-label d-flex flex-column gap-1">
-                                    <span class="fw-semibold">{{ track.name }}</span>
+                                    <span class="d-flex flex-wrap align-items-baseline gap-2">
+                                        <span class="fw-semibold">{{ track.name }}</span>
+                                        {% if track.addedAt is not null and track.addedAt|date('Y', 'UTC') == playlist.year %}
+                                            <span id="public-track-new-{{ entry.id }}" class="badge rounded-pill border border-light-subtle text-body-emphasis">New in {{ playlist.year }}</span>
+                                        {% endif %}
+                                    </span>
                                     <span class="small text-body-secondary">{{ track.artist.name }}</span>
                                     {% if track.explicit %}
                                         <em class="small text-body-secondary">Explicit</em>
@@ -105,7 +113,7 @@
                                 {% endif %}
                                 {% if spotify %}
                                     {% set spotifyId = track.spotifyTrackUri|slice(14) %}
-                                    <iframe id="public-track-player-{{ entry.id }}"
+                                    <iframe id="public-track-player-{{ entry.id }}" data-spotify-player
                                             class="d-block w-100 border-0 rounded mb-2"
                                             src="https://open.spotify.com/embed/track/{{ spotifyId }}"
                                             title="Spotify player for {{ track.name }} by {{ track.artist.name }}"

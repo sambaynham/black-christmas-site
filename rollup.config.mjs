@@ -8,6 +8,7 @@ export default {
   input: {
     'playlist-styles': stylesheet,
     'playlist-share': './assets/scripts/playlist-share.ts',
+    'playlist-spotify': './assets/scripts/playlist-spotify.ts',
   },
   output: { dir: 'public/build', format: 'es' },
   plugins: [{
